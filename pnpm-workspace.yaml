@@ -7,3 +7,11 @@ allowBuilds:
   esbuild@0.27.7: true
   esbuild@0.28.2: true
   sharp@0.34.5: true
+minimumReleaseAgeExclude:
+  - "@turbo/darwin-64@2.11.19"
+  - "@turbo/darwin-arm64@2.11.19"
+  - "@turbo/linux-64@2.11.19"
+  - "@turbo/linux-arm64@2.11.19"
+  - "@turbo/windows-64@2.11.19"
+  - "@turbo/windows-arm64@2.11.19"
+  - turbo@2.11.19
