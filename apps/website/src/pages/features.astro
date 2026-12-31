@@ -1,0 +1,28 @@
+---
+import Layout from "../layouts/MainLayout.astro";
+import FeatureCard from "../components/FeatureCard.astro";
+import { Layers, Sparkles, Terminal, Shield, Rocket, Sparkle, Code, Glasses, Code2 } from "lucide-astro";
+
+const features = [
+  { title: "Simple syntax", description: "Clean, readable code with minimal ceremony.", icon: Layers },
+  { title: "Modern features", description: "Functions, closures, classes, modules, arrays and objects.", icon: Sparkles },
+  { title: "Developer experience", description: "REPL, debugger, helpful errors, tree-walking interpreter.", icon: Terminal },
+  { title: "Safe runtime", description: "Controlled filesystem access and safe module resolution.", icon: Shield },
+  { title: "Extensible", description: "Modular standard library built for extension.", icon: Glasses },
+  { title: "TypeScript", description: "Typed AST and semantic analysis, implemented in TypeScript.", icon: Code2 }
+];
+---
+
+<Layout title="Features — SuLang">
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-bold text-white mb-8">Features</h1>
+    <p class="text-slate-400 mb-12 leading-relaxed">
+      SuLang is designed to be simple, modern and productive. Here are the core capabilities of the language.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {features.map((f) => (
+        <FeatureCard title={f.title} description={f.description} icon={f.icon} />
+      ))}
+    </div>
+  </div>
+</Layout>
