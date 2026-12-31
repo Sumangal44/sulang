@@ -102,4 +102,5 @@ jobs:
           '
       - run: yarn install --no-immutable
       - run: yarn build
+      - run: rm -f yarn.lock
       - run: yarn test
