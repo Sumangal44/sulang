@@ -103,4 +103,4 @@ jobs:
       - run: yarn install --no-immutable
       - run: yarn build
       - run: rm -f yarn.lock
-      - run: yarn test
+      - run: ./node_modules/.bin/vitest run
