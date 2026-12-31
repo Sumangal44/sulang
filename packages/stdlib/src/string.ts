@@ -29,8 +29,6 @@ export const stringModule: Record<string, SNativeFunction> = {
     return makeString(s.split(search).join(replacement));
   }),
   includes: makeNativeFunction("string.includes", 2, (args) =>
-    makeBoolean(
-      asString(args, 0, "string.includes").includes(asString(args, 1, "string.includes"))
-    )
+    makeBoolean(asString(args, 0, "string.includes").includes(asString(args, 1, "string.includes")))
   )
 };

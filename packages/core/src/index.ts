@@ -24,12 +24,7 @@ import {
   type SemanticError,
   type SValue
 } from "@su-lang/runtime";
-import {
-  BytecodeCompiler,
-  disassembleChunk,
-  SuVM,
-  type CompiledFunction
-} from "@su-lang/compiler";
+import { BytecodeCompiler, disassembleChunk, SuVM, type CompiledFunction } from "@su-lang/compiler";
 import { createResolveModule, type StdlibOptions } from "@su-lang/stdlib";
 
 export interface CheckPipelineResult {

@@ -560,9 +560,7 @@ export class Interpreter implements CallFrameExecutor {
   private evaluateAssignment(expression: AssignmentExpression): SValue {
     const assignOp = expression.operator;
     const isCompound = assignOp !== undefined && assignOp.lexeme !== "=";
-    const compoundOp = isCompound
-      ? { ...assignOp, lexeme: assignOp.lexeme.slice(0, -1) }
-      : null;
+    const compoundOp = isCompound ? { ...assignOp, lexeme: assignOp.lexeme.slice(0, -1) } : null;
 
     if (expression.object !== null) {
       const object = this.evaluate(expression.object);
@@ -689,11 +687,7 @@ export class Interpreter implements CallFrameExecutor {
       return constructClassInstance(callee, args, location, this);
     }
 
-    throw new RuntimeError(
-      "Can only call functions and classes.",
-      location.line,
-      location.column
-    );
+    throw new RuntimeError("Can only call functions and classes.", location.line, location.column);
   }
 
   private evaluateRange(expression: Extract<Expression, { kind: "Range" }>): SValue {
@@ -899,13 +893,17 @@ export class Interpreter implements CallFrameExecutor {
       case "map":
         return makeNativeFunction("map", 1, (args) => {
           const fn = args[0];
-          return makeArray(items.map((item) => this.invokeCallable(fn, [item], { line: 0, column: 0 })));
+          return makeArray(
+            items.map((item) => this.invokeCallable(fn, [item], { line: 0, column: 0 }))
+          );
         });
       case "filter":
         return makeNativeFunction("filter", 1, (args) => {
           const fn = args[0];
           return makeArray(
-            items.filter((item) => isTruthy(this.invokeCallable(fn, [item], { line: 0, column: 0 })))
+            items.filter((item) =>
+              isTruthy(this.invokeCallable(fn, [item], { line: 0, column: 0 }))
+            )
           );
         });
       case "reduce":

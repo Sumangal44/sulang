@@ -1,4 +1,10 @@
-import { makeNativeFunction, makeNull, makeString, stringifyValue, type SNativeFunction } from "@su-lang/runtime";
+import {
+  makeNativeFunction,
+  makeNull,
+  makeString,
+  stringifyValue,
+  type SNativeFunction
+} from "@su-lang/runtime";
 
 export interface ConsoleOptions {
   output?: (text: string) => void;

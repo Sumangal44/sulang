@@ -10,10 +10,7 @@ function toBase64Url(bytes: Uint8Array): string {
   for (let i = 0; i < bytes.length; i++) {
     binary += String.fromCharCode(bytes[i]);
   }
-  const base64 =
-    typeof btoa === "function"
-      ? btoa(binary)
-      : Buffer.from(bytes).toString("base64");
+  const base64 = typeof btoa === "function" ? btoa(binary) : Buffer.from(bytes).toString("base64");
   return base64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
@@ -32,7 +29,9 @@ function fromBase64Url(encoded: string): Uint8Array {
   return new Uint8Array(Buffer.from(base64, "base64"));
 }
 
-export function encodeSnippet(code: string): { ok: true; encoded: string } | { ok: false; error: string } {
+export function encodeSnippet(
+  code: string
+): { ok: true; encoded: string } | { ok: false; error: string } {
   const bytes = new TextEncoder().encode(code);
   if (bytes.length > MAX_SNIPPET_BYTES) {
     return {
@@ -43,7 +42,9 @@ export function encodeSnippet(code: string): { ok: true; encoded: string } | { o
   return { ok: true, encoded: toBase64Url(bytes) };
 }
 
-export function decodeSnippet(encoded: string): { ok: true; code: string } | { ok: false; error: string } {
+export function decodeSnippet(
+  encoded: string
+): { ok: true; code: string } | { ok: false; error: string } {
   if (!encoded || encoded.length > MAX_SNIPPET_BYTES * 2) {
     return { ok: false, error: "Invalid or oversized snippet payload." };
   }

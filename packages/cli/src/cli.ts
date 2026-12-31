@@ -104,7 +104,9 @@ export async function cli(argv: string[] = process.argv): Promise<void> {
 
   program
     .command("build-native")
-    .description("Compile numeric SuLang code ahead-of-time to a native executable (via cc/clang/gcc)")
+    .description(
+      "Compile numeric SuLang code ahead-of-time to a native executable (via cc/clang/gcc)"
+    )
     .argument("<file>", "SuLang source file to compile")
     .option("-o, --output <file>", "output native binary path")
     .action(buildNativeCommand);
@@ -134,9 +136,19 @@ export async function cli(argv: string[] = process.argv): Promise<void> {
     .option("--registry <dir>", "path to local registry directory")
     .option("--dir <dir>", "target package/project directory")
     .option("--pkg-version <ver>", "package version")
-    .action((action: string, name: string | undefined, opts: { registry?: string; dir?: string; pkgVersion?: string }) => {
-      pkgCommand(action, name, { registry: opts.registry, dir: opts.dir, version: opts.pkgVersion });
-    });
+    .action(
+      (
+        action: string,
+        name: string | undefined,
+        opts: { registry?: string; dir?: string; pkgVersion?: string }
+      ) => {
+        pkgCommand(action, name, {
+          registry: opts.registry,
+          dir: opts.dir,
+          version: opts.pkgVersion
+        });
+      }
+    );
 
   program
     .command("debug")
@@ -156,10 +168,7 @@ export async function cli(argv: string[] = process.argv): Promise<void> {
     .argument("<file>", "SuLang source file to check")
     .action(checkCommand);
 
-  program
-    .command("version")
-    .description("Print the SuLang CLI version")
-    .action(versionCommand);
+  program.command("version").description("Print the SuLang CLI version").action(versionCommand);
 
   program
     .command("repl")

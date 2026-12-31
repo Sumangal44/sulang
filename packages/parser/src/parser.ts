@@ -300,7 +300,9 @@ export class Parser {
     const tryBlock = this.blockStatement();
     this.consume("CATCH", "Expect 'catch' after try block.");
     if (this.check("(")) {
-      throw this.errorAtCurrent("Expect error variable name or '{' after 'catch' (parentheses are not used).");
+      throw this.errorAtCurrent(
+        "Expect error variable name or '{' after 'catch' (parentheses are not used)."
+      );
     }
     let catchParam: Token | null = null;
     if (this.check("IDENTIFIER")) {
@@ -332,12 +334,7 @@ export class Parser {
   private returnStatement(): ReturnStatement {
     const kw = this.previous();
     let value: Expression | null = null;
-    if (
-      !this.check(";") &&
-      !this.check("}") &&
-      !this.isAtEnd() &&
-      this.peek().line === kw.line
-    ) {
+    if (!this.check(";") && !this.check("}") && !this.isAtEnd() && this.peek().line === kw.line) {
       value = this.expression();
     }
     this.match(";");
@@ -377,10 +374,7 @@ export class Parser {
 
       // Avoid treating a new line's `(` or `[` as a postfix call/index when
       // semicolons are omitted (e.g., `let a = 1\n[1, 2].push(3)`).
-      if (
-        (next.type === "(" || next.type === "[") &&
-        next.line !== this.previous().line
-      ) {
+      if ((next.type === "(" || next.type === "[") && next.line !== this.previous().line) {
         break;
       }
 

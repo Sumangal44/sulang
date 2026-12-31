@@ -56,9 +56,7 @@ export class AstPrinter {
           this.stringifyExpression(node.right)
         ]);
       case "Unary":
-        return this.parenthesize(node.operator.lexeme, [
-          this.stringifyExpression(node.right)
-        ]);
+        return this.parenthesize(node.operator.lexeme, [this.stringifyExpression(node.right)]);
       case "Variable":
         return node.name.lexeme;
       case "Assignment": {
@@ -80,13 +78,10 @@ export class AstPrinter {
         ]);
       }
       case "Call":
-        return this.parenthesize(
-          "call",
-          [
-            this.stringifyExpression(node.callee),
-            ...node.arguments.map((a) => this.stringifyExpression(a))
-          ]
-        );
+        return this.parenthesize("call", [
+          this.stringifyExpression(node.callee),
+          ...node.arguments.map((a) => this.stringifyExpression(a))
+        ]);
       case "Range":
         return this.parenthesize("..", [
           this.stringifyExpression(node.start),
@@ -100,9 +95,7 @@ export class AstPrinter {
       case "Object":
         return this.parenthesize(
           "object",
-          node.properties.map(
-            (p) => `${p.name}: ${this.stringifyExpression(p.value)}`
-          )
+          node.properties.map((p) => `${p.name}: ${this.stringifyExpression(p.value)}`)
         );
       case "Member":
         return this.parenthesize(".", [
@@ -110,17 +103,18 @@ export class AstPrinter {
           this.stringifyExpression(
             node.computed
               ? (node.property as Expression)
-              : ({ kind: "Variable", name: node.property as unknown as Token, location: { line: 0, column: 0 } } as Expression)
+              : ({
+                  kind: "Variable",
+                  name: node.property as unknown as Token,
+                  location: { line: 0, column: 0 }
+                } as Expression)
           )
         ]);
       case "Function":
-        return this.parenthesize(
-          "fn",
-          [
-            ...node.params.map((p) => p.lexeme),
-            this.stringifyStatement(node.body)
-          ]
-        );
+        return this.parenthesize("fn", [
+          ...node.params.map((p) => p.lexeme),
+          this.stringifyStatement(node.body)
+        ]);
     }
   }
 
@@ -137,10 +131,10 @@ export class AstPrinter {
   private stringifyStatement(node: Statement): string {
     switch (node.kind) {
       case "VarDecl":
-        return this.parenthesize(
-          node.isConst ? "const" : "let",
-          [node.name.lexeme, node.value ? this.stringifyExpression(node.value) : "null"]
-        );
+        return this.parenthesize(node.isConst ? "const" : "let", [
+          node.name.lexeme,
+          node.value ? this.stringifyExpression(node.value) : "null"
+        ]);
       case "Block":
         return `block {\n${this.indentBlock(node.statements)}\n}`;
       case "Expression":

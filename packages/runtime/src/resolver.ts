@@ -173,7 +173,11 @@ export class SemanticAnalyzer {
         break;
       case "Break":
         if (this.loopDepth === 0) {
-          this.error("Cannot use 'break' outside of a loop.", stmt.location.line, stmt.location.column);
+          this.error(
+            "Cannot use 'break' outside of a loop.",
+            stmt.location.line,
+            stmt.location.column
+          );
         }
         break;
       case "Continue":
@@ -313,12 +317,7 @@ export class SemanticAnalyzer {
 
     this.beginScope();
     if (stmt.catchParam) {
-      this.declare(
-        stmt.catchParam.lexeme,
-        false,
-        stmt.catchParam.line,
-        stmt.catchParam.column
-      );
+      this.declare(stmt.catchParam.lexeme, false, stmt.catchParam.line, stmt.catchParam.column);
       this.define(stmt.catchParam.lexeme);
     }
     this.resolveStatements(stmt.catchBlock.statements);
@@ -443,11 +442,7 @@ export class SemanticAnalyzer {
     const global = this.globalBindings.get(name);
     if (global) {
       if (global.isConst) {
-        this.error(
-          `Cannot assign to constant variable: ${name}`,
-          expr.name.line,
-          expr.name.column
-        );
+        this.error(`Cannot assign to constant variable: ${name}`, expr.name.line, expr.name.column);
       }
       return;
     }

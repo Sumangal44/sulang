@@ -262,9 +262,7 @@ export class Lexer {
 
   private addToken(type: TokenType, literal?: string | number): void {
     const text =
-      literal === undefined
-        ? this.source.slice(this.start, this.current)
-        : String(literal);
+      literal === undefined ? this.source.slice(this.start, this.current) : String(literal);
     this.tokens.push(token(type, text, this.tokenStartLine, this.tokenStartColumn));
   }
 
@@ -285,11 +283,7 @@ export class Lexer {
   }
 
   private isAlpha(char: string): boolean {
-    return (
-      (char >= "a" && char <= "z") ||
-      (char >= "A" && char <= "Z") ||
-      char === "_"
-    );
+    return (char >= "a" && char <= "z") || (char >= "A" && char <= "Z") || char === "_";
   }
 
   private isAlphaNumeric(char: string): boolean {

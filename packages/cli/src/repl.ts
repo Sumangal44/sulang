@@ -5,7 +5,13 @@ import * as readline from "readline";
 import { Lexer } from "@su-lang/lexer";
 import { Parser } from "@su-lang/parser";
 import { Interpreter, SemanticAnalyzer, stringifyValue } from "@su-lang/runtime";
-import { createCliModuleResolver, reportLexErrors, reportParseErrors, reportRuntimeError, reportSemanticErrors } from "./commands/run.ts";
+import {
+  createCliModuleResolver,
+  reportLexErrors,
+  reportParseErrors,
+  reportRuntimeError,
+  reportSemanticErrors
+} from "./commands/run.ts";
 import { CLI_VERSION } from "./commands/version.ts";
 import { clearScreen } from "./terminal.ts";
 

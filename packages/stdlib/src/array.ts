@@ -11,7 +11,12 @@ import {
 } from "@su-lang/runtime";
 import { asArrayValue } from "./helpers.ts";
 
-function invoke(fn: SValue, args: SValue[], context: NativeCallContext | undefined, name: string): SValue {
+function invoke(
+  fn: SValue,
+  args: SValue[],
+  context: NativeCallContext | undefined,
+  name: string
+): SValue {
   if (!isCallable(fn)) {
     throw new Error(`${name} callback argument must be a function.`);
   }

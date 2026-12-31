@@ -76,11 +76,7 @@ export type StatementVisitor<C, R> = Visitor<C, R>;
  * Accept helper used by nodes (optional). Kept separate so the AST stays
  * dependency-free; consumers implement traversal where needed.
  */
-export function acceptExpression<R, C>(
-  node: Expression,
-  visitor: Visitor<C, R>,
-  context: C
-): R {
+export function acceptExpression<R, C>(node: Expression, visitor: Visitor<C, R>, context: C): R {
   switch (node.kind) {
     case "Literal":
       return visitor.visitLiteral(node, context);
@@ -107,11 +103,7 @@ export function acceptExpression<R, C>(
   }
 }
 
-export function acceptStatement<R, C>(
-  node: Statement,
-  visitor: Visitor<C, R>,
-  context: C
-): R {
+export function acceptStatement<R, C>(node: Statement, visitor: Visitor<C, R>, context: C): R {
   switch (node.kind) {
     case "VarDecl":
       return visitor.visitVarDecl(node, context);

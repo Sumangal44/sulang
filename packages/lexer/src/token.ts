@@ -12,12 +12,7 @@ export interface Token {
   column: number;
 }
 
-export function token(
-  type: TokenType,
-  lexeme: string,
-  line: number,
-  column: number
-): Token {
+export function token(type: TokenType, lexeme: string, line: number, column: number): Token {
   return { type, lexeme, line, column };
 }
 

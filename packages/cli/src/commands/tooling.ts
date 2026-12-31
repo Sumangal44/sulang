@@ -139,7 +139,9 @@ export function buildCCommand(file: string, options: { output?: string } = {}): 
     if (options.output) {
       const outPath = path.resolve(options.output);
       fs.writeFileSync(outPath, cSource, "utf8");
-      console.log(`Transpiled ${file} -> ${outPath} (${Buffer.byteLength(cSource, "utf8")} bytes C99)`);
+      console.log(
+        `Transpiled ${file} -> ${outPath} (${Buffer.byteLength(cSource, "utf8")} bytes C99)`
+      );
     } else {
       process.stdout.write(cSource);
     }
@@ -213,7 +215,12 @@ export function pkgCommand(
   try {
     switch (action) {
       case "init": {
-        const name = arg ?? path.basename(dir).toLowerCase().replace(/[^a-z0-9._-]/g, "-");
+        const name =
+          arg ??
+          path
+            .basename(dir)
+            .toLowerCase()
+            .replace(/[^a-z0-9._-]/g, "-");
         const manifest = initPackage(dir, name, options.version ?? "0.1.0");
         console.log(`Initialized ${manifest.name}@${manifest.version} in ${dir}`);
         break;

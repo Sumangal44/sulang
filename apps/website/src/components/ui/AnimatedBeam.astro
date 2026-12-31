@@ -218,7 +218,7 @@ import {
   document.querySelectorAll<HTMLElement>("[data-beam-showcase]").forEach((showcase) => {
     const update = () => drawBeams(showcase);
     update();
-    if ("ResizeObserver" in window) {
+    if (typeof ResizeObserver !== "undefined") {
       new ResizeObserver(update).observe(showcase);
     } else {
       window.addEventListener("resize", update);

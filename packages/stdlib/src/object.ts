@@ -34,8 +34,6 @@ export const objectModule: Record<string, SNativeFunction> = {
     )
   ),
   has: makeNativeFunction("object.has", 2, (args) =>
-    makeBoolean(
-      asObject(args[0], "object.has").properties.has(asString(args, 1, "object.has"))
-    )
+    makeBoolean(asObject(args[0], "object.has").properties.has(asString(args, 1, "object.has")))
   )
 };
