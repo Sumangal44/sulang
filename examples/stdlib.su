@@ -1,0 +1,16 @@
+import math from "stdlib/math"
+import string from "stdlib/string"
+import array from "stdlib/array"
+import object from "stdlib/object"
+import json from "stdlib/json"
+
+print("sqrt:", math.sqrt(25))
+print("upper:", string.upper("sulang"))
+
+let nums = [1, 2, 3, 4]
+let squared = array.map(nums, fun(x) { return x * x })
+print("squared:", squared)
+
+let info = { name: "SuLang", ext: ".su" }
+print("keys:", object.keys(info))
+print("json:", json.stringify(info))

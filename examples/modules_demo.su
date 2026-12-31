@@ -1,0 +1,7 @@
+import localMath from "./modules/math"
+import math from "stdlib/math"
+
+print("square(4):", localMath.square(4))
+print("cube(3):", localMath.cube(3))
+print("add(10, 5):", localMath.add(10, 5))
+print("sqrt(25):", math.sqrt(25))

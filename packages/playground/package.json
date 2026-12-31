@@ -1,0 +1,33 @@
+{
+  "name": "@su-lang/playground",
+  "version": "0.1.0",
+  "description": "Browser-safe SuLang playground runtime, syntax highlighter, examples, and snippet sharing.",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@su-lang/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "7.0.2",
+    "vitest": "^3.0.0",
+    "eslint": "^9.20.0"
+  }
+}

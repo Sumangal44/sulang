@@ -1,0 +1,20 @@
+try {
+    let result = 10 / 0
+    print(result)
+} catch error {
+    print("Caught:", error.message)
+}
+
+fun parsePositive(n) {
+    if n < 0 {
+        throw "Number must be non-negative"
+    }
+    return n
+}
+
+try {
+    print("ok:", parsePositive(42))
+    print("bad:", parsePositive(-1))
+} catch err {
+    print("Validation error:", err.message)
+}
