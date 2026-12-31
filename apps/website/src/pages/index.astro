@@ -1,11 +1,22 @@
 ---
 import Layout from "../layouts/MainLayout.astro";
-import CodeWindow from "../components/CodeWindow.astro";
+import HeroCanvas from "../components/HeroCanvas.astro";
 import InstallCommand from "../components/InstallCommand.astro";
 import FeatureCard from "../components/FeatureCard.astro";
 import ReleaseCard from "../components/ReleaseCard.astro";
 import CommunitySection from "../components/CommunitySection.astro";
-import { Code, Layers, Shield, Sparkles, Terminal, Glasses } from "lucide-astro";
+import CodeWindow from "../components/CodeWindow.astro";
+import {
+  Code,
+  Layers,
+  Shield,
+  Sparkles,
+  Terminal,
+  Glasses,
+  Play,
+  ArrowRight,
+  Cpu
+} from "lucide-astro";
 
 const features = [
   {
@@ -34,36 +45,40 @@ const features = [
     icon: Glasses
   },
   {
-    title: "TypeScript",
+    title: "TypeScript engine",
     description: "Strict TypeScript implementation with Pratt parsing, typed AST and semantic analysis.",
     icon: Code
   }
 ];
 
-const codeExamples = [
+const pipeline = [
+  { title: "Lexer", desc: "Source → Tokens" },
+  { title: "Pratt Parser", desc: "Precedence AST" },
+  { title: "Semantic Check", desc: "Scope & const" },
+  { title: "Interpreter", desc: "Tree-walking" },
+  { title: "Safe Runtime", desc: "Output / Sandbox" }
+];
+
+const quickExamples = [
   {
-    label: "Hello World",
+    label: "Hello",
     code: 'print("Hello, World!")\nprintln("Welcome to SuLang!")'
   },
   {
-    label: "Variables",
-    code: 'let name = "Sumangal"\nlet age = 20\nconst PI = 3.14159\n\nprintln(name, age, PI)'
-  },
-  {
-    label: "Conditions",
-    code: 'let age = 20\nif age >= 18 {\n    print("Adult")\n} else {\n    print("Minor")\n}'
-  },
-  {
     label: "Functions",
-    code: 'fun greet(name) {\n    return "Hello " + name\n}\nprint(greet("Sumangal"))'
+    code: 'fun fact(n) {\n    if n <= 1 {\n        return 1\n    }\n    return n * fact(n - 1)\n}\nprintln("5! =", fact(5))'
   },
   {
     label: "Classes",
-    code: 'class Person {\n    fun init(name) {\n        this.name = name\n    }\n    fun greet() {\n        print("Hello " + this.name)\n    }\n}\nlet p = Person("Sumangal")\np.greet()'
+    code: 'class Person {\n    fun init(name) {\n        this.name = name\n    }\n    fun greet() {\n        println("Hello " + this.name)\n    }\n}\nlet p = Person("Sumangal")\np.greet()'
   },
   {
     label: "Errors",
-    code: 'try {\n    let result = 10 / 0\n    print(result)\n} catch error {\n    print("Caught:", error.message)\n}'
+    code: 'try {\n    let x = 10 / 0\n    println(x)\n} catch error {\n    println("Caught:", error.message)\n}'
+  },
+  {
+    label: "Stdlib",
+    code: 'import math from "stdlib/math"\nimport string from "stdlib/string"\n\nprintln("sqrt(25) =", math.sqrt(25))\nprintln(string.upper("sulang rocks"))'
   }
 ];
 
@@ -80,87 +95,182 @@ const release = {
 ---
 
 <Layout title="SuLang — Programming without limits.">
-  <!-- Hero -->
-  <header class="relative px-4 py-16 lg:py-24 overflow-hidden">
-    <div class="mx-auto max-w-5xl text-center">
-      <div class="inline-flex items-center gap-2 rounded-full border border-su-500/30 bg-su-500/10 px-3 py-1 text-su-400 text-xs font-semibold mb-6">
-        <span class="relative flex h-2 w-2">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-su-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2 w-2 bg-su-500"></span>
-        </span>
-        v0.1.0 &middot; MIT Open Source
-      </div>
-      <h1 class="text-5xl md:text-7xl font-bold text-balance tracking-tight text-white mb-6">
-        Programming without limits.
-      </h1>
-      <p class="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-8 leading-relaxed">
-        Meet SuLang — a modern, simple and extensible programming language built with TypeScript and JavaScript.
-      </p>
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="/download" class="px-6 py-3 bg-su-500 hover:bg-su-400 text-white rounded-xl font-semibold transition shadow-lg shadow-su-500/20">
-          Download
-        </a>
-        <a href="/playground" class="px-6 py-3 border border-slate-700 hover:border-su-500 text-slate-200 hover:text-white rounded-xl font-semibold transition">
-          Try in playground
-        </a>
-      </div>
-      <p class="mt-8 text-xs text-slate-500">
-        Supports npm, Bun, pnpm and Yarn &middot; File extension <code class="text-su-400">.su</code> &middot; CLI <code class="text-su-400">su</code>
-      </p>
-    </div>
+  <!-- Hero with 2D constellation mesh + real 3D wireframe polyhedron + floating 3D runner -->
+  <header class="relative overflow-hidden su-grid-bg border-b border-slate-800/80">
+    <HeroCanvas />
 
-    <div class="absolute inset-0 bg-gradient-to-r from-su-500/10 via-transparent to-su-500/10 blur-3xl -z-10 pointer-events-none" />
-  </header>
+    <!-- Subtle 2D ambient aurora orbs -->
+    <div
+      aria-hidden="true"
+      class="su-animate-float-slow pointer-events-none absolute -top-24 -left-24 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-su-500/20 blur-3xl -z-10"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="su-animate-float-slow pointer-events-none absolute -bottom-24 right-0 h-72 w-72 sm:h-[28rem] sm:w-[28rem] rounded-full bg-violet-500/15 blur-3xl -z-10"
+    ></div>
 
-  <!-- Interactive code preview -->
-  <section class="border-y border-slate-800 bg-slate-950 py-16">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col lg:flex-row gap-8 items-start lg:items-center">
-        <div class="lg:w-1/2 space-y-6">
-          <h2 class="text-2xl font-bold text-white">See it in action</h2>
-          <p class="text-slate-400 leading-relaxed">
-            SuLang code is concise and readable. No build step — write a <code>.su</code> file and run it directly with <code>su</code> or in the browser playground.
-          </p>
-          <div class="flex flex-wrap gap-2" role="tablist" aria-label="SuLang code examples">
-            {codeExamples.map((example, index) => (
-              <button
-                type="button"
-                role="tab"
-                data-example-btn
-                data-example-code={example.code}
-                aria-selected={index === 0 ? "true" : "false"}
-                class:list={[
-                  "whitespace-nowrap px-3.5 py-2 rounded-lg border text-sm transition",
-                  index === 0
-                    ? "border-su-500 bg-su-500/10 text-su-400"
-                    : "border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:border-su-500"
-                ]}
-              >
-                {example.label}
-              </button>
-            ))}
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left copy column -->
+        <div class="lg:col-span-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 rounded-full border border-su-500/30 bg-su-500/10 px-3.5 py-1 text-su-400 text-xs font-semibold mb-6">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-su-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-su-500"></span>
+            </span>
+            v0.1.0 &middot; MIT Open Source
           </div>
-          <div>
-            <a href="/playground" class="text-sm font-medium text-su-400 hover:underline">
-              Open interactive playground &rarr;
+
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-balance tracking-tight text-white mb-6 leading-[1.06]">
+            Programming <span class="su-gradient-text">without limits.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-400 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+            Meet SuLang — a modern, simple and extensible programming language built with TypeScript and JavaScript. Write, inspect, and run <code class="text-su-400 font-mono">.su</code> code right here in your browser.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+            <a href="/playground" class="btn-primary text-sm sm:text-base">
+              <Play class="w-4 h-4" />
+              Open Online Runner
+            </a>
+            <a href="/download" class="btn-secondary text-sm sm:text-base">
+              Download CLI
+              <ArrowRight class="w-4 h-4" />
             </a>
           </div>
+
+          <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs text-slate-500">
+            <span>Auto / Dark / Light theme</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Zero <code>eval()</code></span>
+            <span aria-hidden="true">&middot;</span>
+            <span>npm &middot; Bun &middot; pnpm &middot; Yarn</span>
+          </div>
         </div>
-        <div class="w-full lg:w-1/2">
-          <CodeWindow id="hero-code-window" code={codeExamples[0].code} />
+
+        <!-- Right 3D perspective live mini-runner -->
+        <div class="lg:col-span-6 su-tilt-stage">
+          <div
+            id="hero-runner-card"
+            data-tilt-3d
+            data-tilt-max="5"
+            class="su-tilt-card rounded-2xl border border-slate-800 bg-slate-950/80 su-glass shadow-2xl overflow-hidden"
+          >
+            <!-- Window chrome -->
+            <div class="relative z-10 flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-900/95">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                <span class="ml-2 text-xs font-mono text-slate-400 truncate">hello.su</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  id="hero-run-btn"
+                  class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-su-500 hover:bg-su-400 text-white text-xs font-semibold transition"
+                >
+                  <Play class="w-3 h-3" />
+                  Run
+                </button>
+              </div>
+            </div>
+
+            <!-- Example tabs -->
+            <div class="relative z-10 flex items-center gap-1.5 overflow-x-auto px-3 py-2 border-b border-slate-800 bg-slate-900/60">
+              {quickExamples.map((ex, i) => (
+                <button
+                  type="button"
+                  data-hero-ex={ex.code}
+                  aria-pressed={i === 0 ? "true" : "false"}
+                  class:list={[
+                    "whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition",
+                    i === 0
+                      ? "bg-su-500/15 text-su-400 border border-su-500/40"
+                      : "text-slate-400 hover:text-white border border-transparent hover:bg-slate-800/60"
+                  ]}
+                >
+                  {ex.label}
+                </button>
+              ))}
+            </div>
+
+            <!-- Live editable syntax-highlighted mini editor -->
+            <div class="relative z-10 min-h-[168px] max-h-[240px] overflow-hidden">
+              <pre
+                id="hero-highlight"
+                aria-hidden="true"
+                class="absolute inset-0 m-0 p-4 font-mono text-xs sm:text-sm leading-6 whitespace-pre overflow-auto pointer-events-none"
+              ></pre>
+              <textarea
+                id="hero-code-input"
+                spellcheck="false"
+                autocomplete="off"
+                aria-label="Try SuLang live code editor"
+                class="relative z-10 w-full min-h-[168px] max-h-[240px] resize-none p-4 font-mono text-xs sm:text-sm leading-6 bg-transparent text-transparent caret-su-400 focus:outline-none overflow-auto whitespace-pre"
+              >{quickExamples[0].code}</textarea>
+            </div>
+
+            <!-- Live output bar -->
+            <div class="relative z-10 border-t border-slate-800 bg-slate-900/70">
+              <div class="flex items-center justify-between px-4 py-1.5 border-b border-slate-800/80 text-[11px] font-mono text-slate-400">
+                <span class="uppercase tracking-wider">Live Output</span>
+                <div class="flex items-center gap-3">
+                  <span id="hero-run-meta" class="text-slate-500">Ready</span>
+                  <a id="hero-open-pg" href="/playground" class="text-su-400 hover:underline">
+                    Full IDE &rarr;
+                  </a>
+                </div>
+              </div>
+              <pre
+                id="hero-output"
+                class="px-4 py-3 font-mono text-xs sm:text-sm text-emerald-400 whitespace-pre-wrap max-h-32 overflow-auto"
+              >Hello, World!
+Welcome to SuLang!</pre>
+            </div>
+          </div>
+
+          <!-- Floating 3D accent badge -->
+          <div class="su-animate-float hidden sm:flex items-center gap-2 mt-4 ml-auto w-fit rounded-full border border-slate-800 bg-slate-900/80 px-3.5 py-1.5 text-[11px] font-mono text-slate-400 shadow-lg su-glass">
+            <Cpu class="w-3.5 h-3.5 text-su-400" />
+            <span>Real interpreter &middot; Runs locally in browser</span>
+          </div>
         </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Animated 2D Architecture Pipeline -->
+  <section class="py-12 sm:py-16 border-b border-slate-800 bg-slate-950/80">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-8" data-reveal>
+        <h2 class="text-xl sm:text-2xl font-bold text-white">Real compiler pipeline</h2>
+        <p class="text-sm text-slate-400 mt-1">Every snippet executes through SuLang's real TypeScript pipeline.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" data-reveal style="--reveal-delay: 80ms">
+        {pipeline.map((stage, i) => (
+          <div class="relative rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-center">
+            <span class="text-[11px] font-mono text-su-400">0{i + 1}</span>
+            <div class="text-sm font-semibold text-white mt-1">{stage.title}</div>
+            <div class="text-xs text-slate-500 mt-0.5">{stage.desc}</div>
+            {i < pipeline.length - 1 && (
+              <div class="hidden lg:block absolute top-1/2 -right-3 w-4 h-0.5 bg-slate-700 su-pipeline-pulse -translate-y-1/2 z-10"></div>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   </section>
 
   <!-- Installation -->
-  <section class="py-16">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-12">
-        <h2 class="text-2xl font-bold text-white">Installation</h2>
-        <p class="text-slate-400 mt-2">Install SuLang with your preferred package manager.</p>
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-10" data-reveal>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Install everywhere</h2>
+        <p class="text-slate-400 mt-2">Choose your preferred package manager.</p>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-reveal style="--reveal-delay: 80ms">
         <InstallCommand manager="npm" />
         <InstallCommand manager="bun" />
         <InstallCommand manager="pnpm" />
@@ -169,63 +279,65 @@ const release = {
     </div>
   </section>
 
-  <!-- Features -->
-  <section class="border-y border-slate-800 bg-slate-900 py-16">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-12">
-        <h2 class="text-2xl font-bold text-white">Features</h2>
-        <p class="text-slate-400 mt-2">Everything you need to build real programs.</p>
+  <!-- Features Bento Grid with 3D Tilt -->
+  <section class="border-y border-slate-800 bg-slate-900/60 py-14 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12" data-reveal>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Built for real programs</h2>
+        <p class="text-slate-400 mt-2">Modern language features with safe defaults and clean internals.</p>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {features.map((f) => (
-          <FeatureCard title={f.title} description={f.description} icon={f.icon} />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        {features.map((f, i) => (
+          <FeatureCard title={f.title} description={f.description} icon={f.icon} delay={i * 60} />
         ))}
       </div>
     </div>
   </section>
 
   <!-- Why SuLang -->
-  <section class="py-16">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-      <div class="lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 space-y-8 lg:space-y-0">
-        <div class="space-y-6">
-          <h2 class="text-2xl font-bold text-white">Why SuLang</h2>
-          <ul class="space-y-4 text-slate-400 leading-relaxed">
-            <li class="flex items-center gap-3">
-              <span class="w-5 h-5 text-su-500 font-bold">&#10003;</span>
-              Simple, modern syntax that reads clearly
+  <section class="py-14 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-12">
+        <div class="space-y-6" data-reveal>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Why SuLang</h2>
+          <ul class="space-y-3.5 text-slate-400 leading-relaxed">
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 text-su-400 font-bold">&#10003;</span>
+              <span>Simple, modern syntax with optional semicolons and clean control flow</span>
             </li>
-            <li class="flex items-center gap-3">
-              <span class="w-5 h-5 text-su-500 font-bold">&#10003;</span>
-              Zero <code>eval()</code> — a real tree-walking interpreter
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 text-su-400 font-bold">&#10003;</span>
+              <span>Zero <code class="font-mono text-su-400">eval()</code> — a real tree-walking interpreter with semantic analysis</span>
             </li>
-            <li class="flex items-center gap-3">
-              <span class="w-5 h-5 text-su-500 font-bold">&#10003;</span>
-              Lexical scoping, closures and recursion
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 text-su-400 font-bold">&#10003;</span>
+              <span>Lexical scoping, closures, recursion, classes and local/stdlib modules</span>
             </li>
-            <li class="flex items-center gap-3">
-              <span class="w-5 h-5 text-su-500 font-bold">&#10003;</span>
-              Modular standard library with opt-in filesystem permissions
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 text-su-400 font-bold">&#10003;</span>
+              <span>Opt-in filesystem permissions with path-traversal protection</span>
             </li>
-            <li class="flex items-center gap-3">
-              <span class="w-5 h-5 text-su-500 font-bold">&#10003;</span>
-              Static semantic checks and source-located error messages
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 text-su-400 font-bold">&#10003;</span>
+              <span>Responsive browser playground with live Token &amp; AST inspection</span>
             </li>
           </ul>
         </div>
-        <div>
-          <CodeWindow
-            code={'fun fact(n) {\n    if n <= 1 {\n        return 1\n    }\n    return n * fact(n - 1)\n}\n\nprint(fact(5)) // 120'}
-          />
+        <div class="su-tilt-stage" data-reveal style="--reveal-delay: 100ms">
+          <div data-tilt-3d data-tilt-max="4" class="su-tilt-card">
+            <CodeWindow
+              code={'fun fib(n) {\n    if n <= 1 {\n        return n\n    }\n    return fib(n - 1) + fib(n - 2)\n}\n\nfor i in 0..7 {\n    println(fib(i))\n}'}
+            />
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Latest release -->
-  <section class="border-y border-slate-800 bg-slate-950 py-16">
+  <!-- Current version -->
+  <section class="border-y border-slate-800 bg-slate-950 py-14 sm:py-16">
     <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-6" data-reveal>
         <h2 class="text-2xl font-bold text-white">Current version</h2>
         <a href="/changelog" class="text-sm text-su-400 hover:underline">View changelog &rarr;</a>
       </div>
@@ -233,45 +345,91 @@ const release = {
     </div>
   </section>
 
-  <!-- Documentation links -->
-  <section class="py-16">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
-      <h2 class="text-2xl font-bold text-white mb-6">Explore SuLang</h2>
-      <div class="flex flex-col sm:flex-row gap-4 justify-center">
-        <a href="/features" class="px-6 py-3 border border-slate-700 hover:border-su-500 text-slate-200 hover:text-white rounded-xl font-semibold transition">
-          Explore features
-        </a>
-        <a href="/playground" class="px-6 py-3 bg-su-500 hover:bg-su-400 text-white rounded-xl font-semibold transition shadow-lg shadow-su-500/20">
-          Open playground
-        </a>
-      </div>
-    </div>
-  </section>
-
   <!-- Community -->
   <CommunitySection />
 
   <script>
-    const buttons = document.querySelectorAll<HTMLButtonElement>("[data-example-btn]");
-    const codeTarget = document.querySelector("#hero-code-window [data-code-content]");
+    import { runPlayground, highlightSuLang, encodeSnippet } from "@su-lang/playground";
 
-    buttons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const code = btn.dataset.exampleCode ?? "";
-        if (codeTarget) {
-          codeTarget.textContent = code;
+    const codeInput = document.getElementById("hero-code-input") as HTMLTextAreaElement | null;
+    const highlightEl = document.getElementById("hero-highlight") as HTMLPreElement | null;
+    const outputEl = document.getElementById("hero-output") as HTMLPreElement | null;
+    const metaEl = document.getElementById("hero-run-meta") as HTMLSpanElement | null;
+    const runBtn = document.getElementById("hero-run-btn") as HTMLButtonElement | null;
+    const openPgLink = document.getElementById("hero-open-pg") as HTMLAnchorElement | null;
+    const exBtns = document.querySelectorAll<HTMLButtonElement>("[data-hero-ex]");
+
+    if (codeInput && highlightEl && outputEl && metaEl && runBtn) {
+      const updateLink = () => {
+        if (!openPgLink) return;
+        const enc = encodeSnippet(codeInput.value);
+        openPgLink.href = enc.ok ? `/playground#code=${enc.encoded}` : "/playground";
+      };
+
+      const syncHighlight = () => {
+        const code = codeInput.value;
+        highlightEl.innerHTML = highlightSuLang(code) + (code.endsWith("\n") ? " " : "\n");
+        updateLink();
+      };
+
+      const execute = () => {
+        const res = runPlayground(codeInput.value, {
+          input: (prompt) => window.prompt(prompt) ?? ""
+        });
+        metaEl.textContent = `${res.tokenCount} tok · ${res.durationMs.toFixed(1)} ms`;
+        if (res.ok) {
+          outputEl.classList.remove("text-red-400");
+          outputEl.classList.add("text-emerald-400");
+          outputEl.textContent = res.output || res.lastValue || "(no output)";
+        } else {
+          outputEl.classList.remove("text-emerald-400");
+          outputEl.classList.add("text-red-400");
+          outputEl.textContent = res.errors
+            .map((e) => `[${e.phase}] ${e.line}:${e.column}: ${e.message}`)
+            .join("\n");
         }
-        buttons.forEach((other) => {
-          const active = other === btn;
-          other.setAttribute("aria-selected", String(active));
-          other.classList.toggle("border-su-500", active);
-          other.classList.toggle("bg-su-500/10", active);
-          other.classList.toggle("text-su-400", active);
-          other.classList.toggle("border-slate-800", !active);
-          other.classList.toggle("bg-slate-900", !active);
-          other.classList.toggle("text-slate-300", !active);
+      };
+
+      codeInput.addEventListener("input", syncHighlight);
+      codeInput.addEventListener("scroll", () => {
+        highlightEl.scrollTop = codeInput.scrollTop;
+        highlightEl.scrollLeft = codeInput.scrollLeft;
+      });
+      codeInput.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          e.preventDefault();
+          execute();
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          const s = codeInput.selectionStart;
+          const end = codeInput.selectionEnd;
+          codeInput.value = codeInput.value.slice(0, s) + "    " + codeInput.value.slice(end);
+          codeInput.selectionStart = codeInput.selectionEnd = s + 4;
+          syncHighlight();
+        }
+      });
+
+      runBtn.addEventListener("click", execute);
+
+      exBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          codeInput.value = btn.dataset.heroEx ?? "";
+          exBtns.forEach((other) => {
+            const active = other === btn;
+            other.setAttribute("aria-pressed", String(active));
+            other.classList.toggle("bg-su-500/15", active);
+            other.classList.toggle("text-su-400", active);
+            other.classList.toggle("border-su-500/40", active);
+            other.classList.toggle("text-slate-400", !active);
+            other.classList.toggle("border-transparent", !active);
+          });
+          syncHighlight();
+          execute();
         });
       });
-    });
+
+      syncHighlight();
+      execute();
+    }
   </script>
 </Layout>

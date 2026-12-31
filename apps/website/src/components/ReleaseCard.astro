@@ -8,14 +8,22 @@ interface Props {
 const { version, date, highlights } = Astro.props;
 ---
 
-<div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
-  <div class="flex items-center gap-3 mb-3">
-    <span class="text-sm font-mono font-bold text-su-500">v{version}</span>
-    <span class="text-xs text-slate-500">{date}</span>
+<div class="su-tilt-stage" data-reveal>
+  <div
+    data-tilt-3d
+    data-tilt-max="3"
+    class="su-tilt-card rounded-2xl border border-slate-800 bg-slate-900/80 p-6 sm:p-8 shadow-xl"
+  >
+    <div class="relative z-10 flex flex-wrap items-center gap-3 mb-4">
+      <span class="px-2.5 py-1 rounded-full bg-su-500/15 border border-su-500/30 text-xs font-mono font-bold text-su-400">
+        v{version}
+      </span>
+      <span class="text-xs text-slate-500">{date}</span>
+    </div>
+    <ul class="relative z-10 text-sm text-slate-400 space-y-2.5 list-disc pl-5 leading-relaxed">
+      {highlights.map((h) => (
+        <li>{h}</li>
+      ))}
+    </ul>
   </div>
-  <ul class="text-sm text-slate-400 space-y-2 list-disc pl-5">
-    {highlights.map((h) => (
-      <li>{h}</li>
-    ))}
-  </ul>
 </div>

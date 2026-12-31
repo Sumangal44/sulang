@@ -4,31 +4,37 @@ import InstallCommand from "../components/InstallCommand.astro";
 import CodeWindow from "../components/CodeWindow.astro";
 ---
 
-<Layout title="Download — SuLang">
-  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-3xl font-bold text-white mb-6">Download</h1>
-    <p class="text-slate-400 mb-10 leading-relaxed">
-      Install SuLang with your preferred package manager. The CLI executable is
-      <code class="text-su-400">su</code>.
-    </p>
+<Layout
+  title="Download — SuLang"
+  description="Install SuLang via npm, Bun, pnpm, or Yarn and run your first .su program."
+>
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div class="mb-10" data-reveal>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white mb-4">Download SuLang</h1>
+      <p class="text-slate-400 leading-relaxed max-w-2xl">
+        Install SuLang with your preferred package manager. The CLI executable is
+        <code class="text-su-400 font-mono">su</code> and source files use <code class="text-su-400 font-mono">.su</code>.
+      </p>
+    </div>
 
-    <div class="space-y-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" data-reveal style="--reveal-delay: 80ms">
       <InstallCommand manager="npm" />
       <InstallCommand manager="bun" />
       <InstallCommand manager="pnpm" />
       <InstallCommand manager="yarn" />
     </div>
 
-    <div class="mt-12 border-t border-slate-800 pt-8">
-      <h2 class="text-xl font-bold text-white mb-4">Verify installation</h2>
-      <p class="text-slate-400 mb-4">
-        After installing, confirm the <code class="text-su-400">su</code> command is available:
+    <div class="mt-12 border-t border-slate-800 pt-10 space-y-6" data-reveal style="--reveal-delay: 140ms">
+      <h2 class="text-xl sm:text-2xl font-bold text-white">Verify installation</h2>
+      <p class="text-slate-400">
+        Confirm the <code class="text-su-400 font-mono">su</code> CLI is ready:
       </p>
-      <CodeWindow code='$ su --version\nsu 0.1.0' />
-      <p class="mt-4 text-slate-400">
-        Then run your first program:
-      </p>
-      <CodeWindow code='print("Hello, SuLang!")' />
+      <CodeWindow language="bash" code={"$ su --version\nsu 0.1.0"} />
+      <p class="text-slate-400">Then run your first program:</p>
+      <CodeWindow language="su" code={'print("Hello, SuLang!")\nprintln("Programming without limits.")'} />
+      <div class="pt-2">
+        <a href="/playground" class="btn-primary text-sm">Try online in Playground &rarr;</a>
+      </div>
     </div>
   </div>
 </Layout>

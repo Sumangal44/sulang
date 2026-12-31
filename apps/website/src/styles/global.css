@@ -10,15 +10,21 @@
     --su-border: #cbd5e1;
     --su-text: #0f172a;
     --su-text-muted: #475569;
+    --su-glow: rgba(20, 184, 166, 0.16);
+    --su-grid: rgba(15, 23, 42, 0.05);
+    --su-glass: rgba(255, 255, 255, 0.8);
   }
 
   html.dark {
-    --su-bg: #0f172a;
-    --su-surface: #020617;
-    --su-surface-alt: #1e293b;
-    --su-border: #1e293b;
+    --su-bg: #070b14;
+    --su-surface: #0b1120;
+    --su-surface-alt: #131d33;
+    --su-border: rgba(148, 163, 184, 0.16);
     --su-text: #f1f5f9;
     --su-text-muted: #94a3b8;
+    --su-glow: rgba(20, 184, 166, 0.22);
+    --su-grid: rgba(148, 163, 184, 0.06);
+    --su-glass: rgba(11, 17, 32, 0.78);
   }
 
   html {
@@ -33,7 +39,8 @@
   body {
     background-color: var(--su-bg);
     color: var(--su-text);
-    @apply antialiased transition-colors duration-200;
+    overflow-x: clip;
+    @apply antialiased transition-colors duration-300;
   }
 
   h1, h2, h3, h4 {
@@ -41,12 +48,18 @@
   }
 }
 
-/* Light-mode surface adjustments so dark-first pages stay crisp and legible. */
+/* Light-mode surface adjustments so dark-first utility classes remain crisp in Auto/Light modes. */
 html.light .bg-slate-950 { background-color: #f1f5f9; }
+html.light .bg-slate-950\/80 { background-color: rgba(241, 245, 249, 0.88); }
 html.light .bg-slate-900 { background-color: #ffffff; }
-html.light .bg-slate-900\/95 { background-color: rgba(255, 255, 255, 0.95); }
+html.light .bg-slate-900\/95 { background-color: rgba(255, 255, 255, 0.92); }
+html.light .bg-slate-900\/80 { background-color: rgba(255, 255, 255, 0.86); }
+html.light .bg-slate-900\/70 { background-color: rgba(241, 245, 249, 0.86); }
+html.light .bg-slate-900\/60 { background-color: rgba(241, 245, 249, 0.8); }
 html.light .bg-slate-800 { background-color: #e2e8f0; }
+html.light .bg-slate-800\/60 { background-color: rgba(226, 232, 240, 0.72); }
 html.light .border-slate-800 { border-color: #cbd5e1; }
+html.light .border-slate-800\/80 { border-color: rgba(203, 213, 225, 0.9); }
 html.light .border-slate-700 { border-color: #cbd5e1; }
 html.light .text-white { color: #0f172a; }
 html.light .text-slate-100 { color: #0f172a; }
@@ -54,21 +67,164 @@ html.light .text-slate-200 { color: #1e293b; }
 html.light .text-slate-300 { color: #334155; }
 html.light .text-slate-400 { color: #475569; }
 html.light .text-slate-500 { color: #64748b; }
-html.light .bg-su-500.text-white { color: #ffffff; }
+html.light .text-su-400 { color: #0f766e; }
+html.light .bg-su-500.text-white,
+html.light .bg-su-500 .text-white,
+html.light .btn-primary { color: #ffffff; }
+html.light .bg-red-950\/30 { background-color: rgba(254, 226, 226, 0.65); }
+html.light .text-red-300 { color: #b91c1c; }
+html.light .text-red-400 { color: #dc2626; }
+html.light .border-red-900\/60,
+html.light .border-red-900\/40 { border-color: rgba(220, 38, 38, 0.35); }
+html.light .hover\:bg-slate-800:hover { background-color: #e2e8f0; }
+html.light .hover\:text-white:hover { color: #0f172a; }
+
+/* Background grid texture */
+.su-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--su-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--su-grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Glass surface */
+.su-glass {
+  background-color: var(--su-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Animated aurora blobs (2D CSS motion) */
+@keyframes su-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -14px, 0) scale(1.03); }
+}
+
+@keyframes su-float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(18px, -18px, 0) rotate(4deg); }
+}
+
+@keyframes su-shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes su-pulse-line {
+  0% { transform: translateX(-100%); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateX(200%); opacity: 0; }
+}
+
+.su-animate-float {
+  animation: su-float 6s ease-in-out infinite;
+}
+
+.su-animate-float-slow {
+  animation: su-float-slow 14s ease-in-out infinite;
+}
+
+.su-gradient-text {
+  background: linear-gradient(120deg, #2dd4bf, #38bdf8, #a78bfa, #2dd4bf);
+  background-size: 260% 260%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: su-shimmer 9s ease infinite;
+}
+
+html.light .su-gradient-text {
+  background: linear-gradient(120deg, #0d9488, #0284c7, #7c3aed, #0d9488);
+  background-size: 260% 260%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.su-pipeline-pulse {
+  position: relative;
+  overflow: hidden;
+}
+
+.su-pipeline-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  background: linear-gradient(90deg, transparent, rgba(45, 212, 191, 0.7), transparent);
+  animation: su-pulse-line 2.6s ease-in-out infinite;
+}
+
+/* 3D interactive tilt stage & card sheen */
+.su-tilt-stage {
+  perspective: 1200px;
+}
+
+.su-tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.su-tilt-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(45, 212, 191, 0.16),
+    transparent 60%
+  );
+  z-index: 1;
+}
+
+.su-tilt-card:hover::before {
+  opacity: 1;
+}
+
+.su-depth-1 { transform: translateZ(18px); }
+.su-depth-2 { transform: translateZ(34px); }
+
+/* 2D scroll-reveal entrance animations */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.985);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
 
 @layer components {
   .code-window {
-    @apply bg-slate-950 rounded-xl border border-slate-800 shadow-xl overflow-hidden;
+    @apply bg-slate-950 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden;
   }
   .code-window-header {
-    @apply flex items-center gap-2 px-4 py-3 bg-slate-900 border-b border-slate-800;
+    @apply flex items-center gap-2 px-4 py-3 bg-slate-900/95 border-b border-slate-800;
   }
   .dot {
-    @apply w-3 h-3 rounded-full border border-slate-700;
+    @apply w-3 h-3 rounded-full border border-slate-700/60;
   }
-  .dot.red { @apply bg-red-500; }
-  .dot.yellow { @apply bg-yellow-500; }
-  .dot.green { @apply bg-green-500; }
+  .dot.red { @apply bg-rose-500; }
+  .dot.yellow { @apply bg-amber-400; }
+  .dot.green { @apply bg-emerald-400; }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-su-500 hover:bg-su-400 text-white font-semibold shadow-lg shadow-su-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-700 hover:border-su-500 text-slate-200 hover:text-white font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0;
+  }
 }
 
 /* Token classes emitted by @su-lang/playground's lexer-based highlighter. */
@@ -89,6 +245,24 @@ html.light .su-tok-string { color: #15803d; }
 html.light .su-tok-comment { color: #64748b; }
 html.light .su-tok-ident { color: #0f172a; }
 html.light .su-tok-punct { color: #475569; }
+
+@media (prefers-reduced-motion: reduce) {
+  .su-animate-float,
+  .su-animate-float-slow,
+  .su-gradient-text,
+  .su-pipeline-pulse::after {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .su-tilt-card {
+    transform: none !important;
+    transition: none !important;
+  }
+}
 
 @layer utilities {
   .text-balance {

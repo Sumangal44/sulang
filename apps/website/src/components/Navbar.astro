@@ -7,6 +7,7 @@ interface Props {
 }
 
 const { title = "SuLang" } = Astro.props;
+const currentPath = Astro.url.pathname;
 
 const links = [
   { href: "/", label: "Home" },
@@ -17,32 +18,60 @@ const links = [
   { href: "/community", label: "Community" },
   { href: "/changelog", label: "Changelog" }
 ];
+
+const isActive = (href: string) =>
+  href === "/" ? currentPath === "/" : currentPath.startsWith(href);
 ---
 
-<nav class="sticky top-0 z-50 w-full border-b border-slate-800 bg-slate-900/95 backdrop-blur" aria-label="Primary">
+<nav
+  class="sticky top-0 z-50 w-full border-b border-slate-800/80 su-glass transition-colors duration-300"
+  aria-label="Primary"
+>
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="flex h-16 items-center justify-between">
-      <a href="/" class="flex items-center gap-2 text-white hover:text-su-400 transition">
-        <Code class="w-6 h-6 text-su-500" />
-        <span class="text-xl font-bold tracking-tight">{title}</span>
+    <div class="flex h-16 items-center justify-between gap-3">
+      <a
+        href="/"
+        class="flex items-center gap-2.5 text-white hover:text-su-400 transition shrink-0"
+      >
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-su-500 to-sky-500 text-white shadow-md shadow-su-500/25">
+          <Code class="w-4 h-4" />
+        </span>
+        <span class="text-lg font-bold tracking-tight">{title}</span>
       </a>
-      <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+
+      <div class="hidden lg:flex items-center gap-1 text-sm font-medium">
         {links.map((link) => (
-          <a href={link.href} class="hover:text-su-400 transition">
+          <a
+            href={link.href}
+            aria-current={isActive(link.href) ? "page" : undefined}
+            class:list={[
+              "px-3 py-1.5 rounded-lg transition-colors",
+              isActive(link.href)
+                ? "text-su-400 bg-su-500/10"
+                : "text-slate-300 hover:text-white hover:bg-slate-800/60"
+            ]}
+          >
             {link.label}
           </a>
         ))}
       </div>
-      <div class="flex items-center gap-2">
+
+      <div class="flex items-center gap-2 shrink-0">
         <ThemeToggle />
         <a
           href="https://github.com/Sumangal44/sulang"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="SuLang on GitHub"
-          class="p-2 rounded-md hover:bg-slate-800 text-slate-300 transition"
+          class="hidden sm:inline-flex p-2 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition"
         >
-          <Github class="w-5 h-5" />
+          <Github class="w-4 h-4" />
+        </a>
+        <a
+          href="/playground"
+          class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-lg bg-su-500 hover:bg-su-400 text-white text-xs font-semibold shadow-sm shadow-su-500/25 transition"
+        >
+          Run Code
         </a>
         <button
           type="button"
@@ -50,22 +79,48 @@ const links = [
           aria-label="Toggle navigation menu"
           aria-expanded="false"
           aria-controls="mobile-menu"
-          class="md:hidden p-2 rounded-md hover:bg-slate-800 text-slate-300 transition"
+          class="lg:hidden p-2 rounded-lg border border-slate-800 hover:bg-slate-800 text-slate-300 transition"
         >
-          <span data-menu-open><Menu class="w-5 h-5" /></span>
-          <span data-menu-close class="hidden"><X class="w-5 h-5" /></span>
+          <span data-menu-open><Menu class="w-4 h-4" /></span>
+          <span data-menu-close class="hidden"><X class="w-4 h-4" /></span>
         </button>
       </div>
     </div>
-    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800 py-3 space-y-1">
+
+    <div
+      id="mobile-menu"
+      class="hidden lg:hidden border-t border-slate-800/80 py-3 space-y-1"
+    >
       {links.map((link) => (
         <a
           href={link.href}
-          class="block px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-su-400 transition"
+          aria-current={isActive(link.href) ? "page" : undefined}
+          class:list={[
+            "block px-3 py-2.5 rounded-lg text-sm font-medium transition",
+            isActive(link.href)
+              ? "text-su-400 bg-su-500/10"
+              : "text-slate-300 hover:bg-slate-800 hover:text-white"
+          ]}
         >
           {link.label}
         </a>
       ))}
+      <div class="pt-2 mt-2 border-t border-slate-800/80 flex items-center gap-2 px-1">
+        <a
+          href="https://github.com/Sumangal44/sulang"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 text-center px-3 py-2 rounded-lg border border-slate-700 text-xs font-medium text-slate-300"
+        >
+          GitHub
+        </a>
+        <a
+          href="/playground"
+          class="flex-1 text-center px-3 py-2 rounded-lg bg-su-500 text-white text-xs font-semibold"
+        >
+          Run Code
+        </a>
+      </div>
     </div>
   </div>
 </nav>

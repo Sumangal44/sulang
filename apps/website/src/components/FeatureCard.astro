@@ -2,16 +2,23 @@
 interface Props {
   title: string;
   description: string;
-  icon: AstroComponent;
+  icon: any;
+  delay?: number;
 }
 
-const { title, description, icon } = Astro.props;
+const { title, description, icon: Icon, delay = 0 } = Astro.props;
 ---
 
-<div class="rounded-xl border border-slate-800 bg-slate-900 p-6 hover:bg-slate-800 transition">
-  <div class="w-10 h-10 rounded-lg bg-su-500/10 flex items-center justify-center text-su-500 mb-4">
-    <icon />
+<div class="su-tilt-stage h-full" data-reveal style={`--reveal-delay: ${delay}ms`}>
+  <div
+    data-tilt-3d
+    data-tilt-max="6"
+    class="su-tilt-card h-full rounded-2xl border border-slate-800 bg-slate-900/80 p-6 shadow-lg hover:border-su-500/50 transition-colors"
+  >
+    <div class="su-depth-1 relative z-10 w-11 h-11 rounded-xl bg-gradient-to-br from-su-500/20 to-sky-500/10 border border-su-500/20 flex items-center justify-center text-su-400 mb-4">
+      <Icon class="w-5 h-5" />
+    </div>
+    <h3 class="su-depth-1 relative z-10 text-lg font-semibold text-white mb-2">{title}</h3>
+    <p class="relative z-10 text-sm text-slate-400 leading-relaxed">{description}</p>
   </div>
-  <h3 class="text-lg font-semibold text-slate-100 mb-2">{title}</h3>
-  <p class="text-sm text-slate-500 leading-relaxed">{description}</p>
 </div>

@@ -20,7 +20,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
 ---
 
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme-pref="auto">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -44,14 +44,17 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl.href} />
 
-    <!-- Dark-first theme init (avoids flash of wrong theme) -->
+    <!-- Auto / Dark / Light theme init (prevents flash of wrong theme) -->
     <script is:inline>
       (() => {
         try {
           const saved = localStorage.getItem("su-theme");
-          const theme = saved === "light" || saved === "dark" ? saved : "dark";
+          const pref = saved === "light" || saved === "dark" || saved === "auto" ? saved : "auto";
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const resolved = pref === "auto" ? (prefersDark ? "dark" : "light") : pref;
+          document.documentElement.setAttribute("data-theme-pref", pref);
           document.documentElement.classList.remove("dark", "light");
-          document.documentElement.classList.add(theme);
+          document.documentElement.classList.add(resolved);
         } catch {
           document.documentElement.classList.add("dark");
         }
@@ -70,37 +73,105 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
       <slot />
     </main>
     <Footer />
+
     <script>
-      const applyTheme = (theme: "dark" | "light") => {
-        document.documentElement.classList.remove("dark", "light");
-        document.documentElement.classList.add(theme);
+      type ThemePref = "auto" | "dark" | "light";
+      const media = window.matchMedia("(prefers-color-scheme: dark)");
+
+      const getStoredPref = (): ThemePref => {
         try {
-          localStorage.setItem("su-theme", theme);
+          const saved = localStorage.getItem("su-theme");
+          if (saved === "light" || saved === "dark" || saved === "auto") return saved;
         } catch {
           // ignore storage errors
         }
-        document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
-          const isDark = theme === "dark";
-          btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
-          btn.setAttribute("aria-pressed", String(!isDark));
-          const sun = btn.querySelector<HTMLElement>("[data-icon-sun]");
-          const moon = btn.querySelector<HTMLElement>("[data-icon-moon]");
-          if (sun && moon) {
-            sun.classList.toggle("hidden", !isDark);
-            moon.classList.toggle("hidden", isDark);
-          }
-        });
+        return "auto";
       };
 
-      const initialTheme = document.documentElement.classList.contains("light") ? "light" : "dark";
-      applyTheme(initialTheme);
+      const applyThemePref = (pref: ThemePref) => {
+        const resolved = pref === "auto" ? (media.matches ? "dark" : "light") : pref;
+        document.documentElement.setAttribute("data-theme-pref", pref);
+        document.documentElement.classList.remove("dark", "light");
+        document.documentElement.classList.add(resolved);
+        try {
+          localStorage.setItem("su-theme", pref);
+        } catch {
+          // ignore storage errors
+        }
+
+        document.querySelectorAll<HTMLButtonElement>("[data-theme-mode]").forEach((btn) => {
+          const active = btn.dataset.themeMode === pref;
+          btn.setAttribute("aria-pressed", String(active));
+          btn.classList.toggle("bg-su-500", active);
+          btn.classList.toggle("text-white", active);
+          btn.classList.toggle("shadow-sm", active);
+          btn.classList.toggle("text-slate-400", !active);
+        });
+
+        document.dispatchEvent(
+          new CustomEvent("su-theme-change", { detail: { pref, resolved } })
+        );
+      };
+
+      applyThemePref(getStoredPref());
+
+      media.addEventListener("change", () => {
+        if (getStoredPref() === "auto") {
+          applyThemePref("auto");
+        }
+      });
 
       document.addEventListener("click", (event) => {
-        const target = (event.target as HTMLElement | null)?.closest("[data-theme-toggle]");
-        if (!target) return;
-        const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
-        applyTheme(next);
+        const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+          "[data-theme-mode]"
+        );
+        if (!btn) return;
+        const mode = btn.dataset.themeMode as ThemePref | undefined;
+        if (mode === "auto" || mode === "dark" || mode === "light") {
+          applyThemePref(mode);
+        }
       });
+
+      // 2D Scroll-reveal observer
+      const revealEls = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      if ("IntersectionObserver" in window && revealEls.length > 0) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
+        );
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add("is-visible"));
+      }
+
+      // 3D pointer tilt cards with dynamic radial sheen
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if (!reducedMotion && canHover) {
+        document.querySelectorAll<HTMLElement>("[data-tilt-3d]").forEach((card) => {
+          const maxTilt = Number(card.dataset.tiltMax ?? "7");
+          card.addEventListener("pointermove", (e) => {
+            const rect = card.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / Math.max(1, rect.width);
+            const py = (e.clientY - rect.top) / Math.max(1, rect.height);
+            const rx = (0.5 - py) * maxTilt * 2;
+            const ry = (px - 0.5) * maxTilt * 2;
+            card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+            card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+            card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(6px)`;
+          });
+          card.addEventListener("pointerleave", () => {
+            card.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0px)";
+          });
+        });
+      }
     </script>
   </body>
 </html>

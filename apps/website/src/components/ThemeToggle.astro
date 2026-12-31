@@ -1,14 +1,41 @@
 ---
-import { Sun, Moon } from "lucide-astro";
+import { Monitor, Sun, Moon } from "lucide-astro";
 ---
 
-<button
-  type="button"
-  data-theme-toggle
-  class="p-2 rounded-md hover:bg-slate-800 text-slate-300 transition"
-  aria-label="Switch to light theme"
-  aria-pressed="false"
+<div
+  class="inline-flex items-center rounded-lg border border-slate-800 bg-slate-900/80 p-0.5 gap-0.5"
+  role="group"
+  aria-label="Color theme"
+  data-theme-switcher
 >
-  <span data-icon-sun><Sun class="w-5 h-5" /></span>
-  <span data-icon-moon class="hidden"><Moon class="w-5 h-5" /></span>
-</button>
+  <button
+    type="button"
+    data-theme-mode="auto"
+    title="Auto (system)"
+    aria-label="Use system theme"
+    aria-pressed="true"
+    class="p-1.5 rounded-md text-slate-400 hover:text-white transition"
+  >
+    <Monitor class="w-3.5 h-3.5" />
+  </button>
+  <button
+    type="button"
+    data-theme-mode="light"
+    title="Light theme"
+    aria-label="Use light theme"
+    aria-pressed="false"
+    class="p-1.5 rounded-md text-slate-400 hover:text-white transition"
+  >
+    <Sun class="w-3.5 h-3.5" />
+  </button>
+  <button
+    type="button"
+    data-theme-mode="dark"
+    title="Dark theme"
+    aria-label="Use dark theme"
+    aria-pressed="false"
+    class="p-1.5 rounded-md text-slate-400 hover:text-white transition"
+  >
+    <Moon class="w-3.5 h-3.5" />
+  </button>
+</div>

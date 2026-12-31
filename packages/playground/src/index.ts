@@ -1,10 +1,12 @@
 import {
   Lexer,
   Parser,
+  AstPrinter,
   SemanticAnalyzer,
   Interpreter,
   createResolveModule,
-  stringifyValue
+  stringifyValue,
+  type Token
 } from "@su-lang/core";
 
 export { PLAYGROUND_EXAMPLES, type PlaygroundExample } from "./examples.ts";
@@ -29,6 +31,8 @@ export interface PlaygroundOptions {
   maxRangeSize?: number;
   /** Maximum captured output length in characters (default: 65_536). */
   maxOutputLength?: number;
+  /** Include serialized token stream and printed AST in the result. */
+  includeDebug?: boolean;
 }
 
 export interface PlaygroundResult {
@@ -38,6 +42,8 @@ export interface PlaygroundResult {
   errors: PlaygroundError[];
   tokenCount: number;
   durationMs: number;
+  tokens?: Token[];
+  ast?: string | null;
 }
 
 const DEFAULT_MAX_STEPS = 100_000;
@@ -59,6 +65,7 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
     Math.max(0, (typeof performance !== "undefined" ? performance.now() : Date.now()) - start);
 
   const maxOutputLength = options.maxOutputLength ?? DEFAULT_MAX_OUTPUT_LENGTH;
+  const includeDebug = options.includeDebug ?? false;
   let output = "";
   let truncated = false;
 
@@ -74,6 +81,8 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
   };
 
   const { tokens, errors: lexErrors } = new Lexer(source).scanTokens();
+  const debugTokens = includeDebug ? tokens : undefined;
+
   if (lexErrors.length > 0) {
     return {
       ok: false,
@@ -86,11 +95,15 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
         column: e.column
       })),
       tokenCount: tokens.length,
-      durationMs: elapsed()
+      durationMs: elapsed(),
+      tokens: debugTokens,
+      ast: includeDebug ? null : undefined
     };
   }
 
   const { statements, errors: parseErrors } = new Parser(tokens).parse();
+  const printedAst = includeDebug && statements.length > 0 ? new AstPrinter().print(statements) : null;
+
   if (parseErrors.length > 0) {
     return {
       ok: false,
@@ -103,7 +116,9 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
         column: e.column
       })),
       tokenCount: tokens.length,
-      durationMs: elapsed()
+      durationMs: elapsed(),
+      tokens: debugTokens,
+      ast: includeDebug ? printedAst : undefined
     };
   }
 
@@ -146,7 +161,9 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
         column: e.column
       })),
       tokenCount: tokens.length,
-      durationMs: elapsed()
+      durationMs: elapsed(),
+      tokens: debugTokens,
+      ast: includeDebug ? printedAst : undefined
     };
   }
 
@@ -166,7 +183,9 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
         }
       ],
       tokenCount: tokens.length,
-      durationMs: elapsed()
+      durationMs: elapsed(),
+      tokens: debugTokens,
+      ast: includeDebug ? printedAst : undefined
     };
   }
 
@@ -176,6 +195,8 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
     lastValue: result.value.type === "null" ? null : stringifyValue(result.value),
     errors: [],
     tokenCount: tokens.length,
-    durationMs: elapsed()
+    durationMs: elapsed(),
+    tokens: debugTokens,
+    ast: includeDebug ? printedAst : undefined
   };
 }

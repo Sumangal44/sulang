@@ -40,6 +40,14 @@ describe("SuLang playground", () => {
     expect(spam.output).toContain("[output truncated]");
   });
 
+  it("returns token stream and printed AST when includeDebug is enabled", () => {
+    const res = runPlayground("let x = 1 + 2 * 3; print(x)", { includeDebug: true });
+    expect(res.ok).toBe(true);
+    expect(res.output.trim()).toBe("7");
+    expect(res.tokens?.length).toBeGreaterThan(0);
+    expect(res.ast).toContain("(let x (+ 1 (* 2 3)))");
+  });
+
   it("reports lexer, parser, semantic, and runtime phases clearly", () => {
     expect(runPlayground("let x = @").errors[0].phase).toBe("lexer");
     expect(runPlayground("let = 1").errors[0].phase).toBe("parser");

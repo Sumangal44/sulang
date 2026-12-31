@@ -1,118 +1,260 @@
 ---
 import Layout from "../layouts/MainLayout.astro";
 import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
+import {
+  Play,
+  RotateCcw,
+  Copy,
+  Share2,
+  Download,
+  Terminal,
+  Braces,
+  ListTree,
+  ShieldCheck
+} from "lucide-astro";
 ---
 
 <Layout
-  title="Playground — SuLang"
-  description="Run SuLang programs directly in your browser using the real tree-walking interpreter."
+  title="Online Playground — SuLang"
+  description="Run SuLang programs online in a responsive browser IDE with live syntax highlighting, Auto-run, Token stream, and AST inspection."
 >
-  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10">
-    <div class="mb-6">
-      <h1 class="text-3xl font-bold text-white mb-2">SuLang Playground</h1>
-      <p class="text-slate-400 leading-relaxed max-w-3xl">
-        Runs the real SuLang lexer, Pratt parser, semantic analyzer, and tree-walking interpreter
-        directly in your browser. Zero <code>eval()</code>, no server execution, and no filesystem
-        access (<code>stdlib/file</code> is disabled for safety).
-      </p>
-    </div>
-
-    <!-- Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-t-xl border border-slate-800 bg-slate-900 px-4 py-3">
-      <div class="flex items-center gap-3">
-        <label for="example-select" class="text-xs font-medium text-slate-400">Example:</label>
-        <select
-          id="example-select"
-          class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-200 focus:border-su-500 focus:outline-none"
-        >
-          {PLAYGROUND_EXAMPLES.map((ex) => (
-            <option value={ex.id}>{ex.title}</option>
-          ))}
-        </select>
+  <div class="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5" data-reveal>
+      <div>
+        <div class="inline-flex items-center gap-1.5 rounded-full border border-su-500/30 bg-su-500/10 px-3 py-0.5 text-[11px] font-semibold text-su-400 mb-2">
+          <ShieldCheck class="w-3.5 h-3.5" />
+          Sandboxed &middot; Zero eval() &middot; No filesystem
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-white">Online Code Runner</h1>
+        <p class="text-sm text-slate-400 mt-1">
+          Edit, run, and inspect tokens &amp; AST using the real SuLang interpreter in your browser.
+        </p>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80">
+          <input id="autorun-toggle" type="checkbox" class="accent-teal-500 w-3.5 h-3.5" />
+          <span>Auto-run</span>
+        </label>
         <button
-          id="btn-run"
+          id="stdin-toggle"
           type="button"
-          class="px-4 py-1.5 rounded-lg bg-su-500 hover:bg-su-400 text-white text-sm font-semibold transition"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 hover:border-su-500 transition"
+          aria-expanded="false"
         >
-          Run (Ctrl+Enter)
-        </button>
-        <button
-          id="btn-reset"
-          type="button"
-          class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 text-sm transition"
-        >
-          Reset
-        </button>
-        <button
-          id="btn-copy"
-          type="button"
-          class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 text-sm transition"
-        >
-          Copy
-        </button>
-        <button
-          id="btn-share"
-          type="button"
-          class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-su-500 text-su-400 text-sm transition"
-        >
-          Share
+          <Terminal class="w-3.5 h-3.5" />
+          Stdin
         </button>
       </div>
     </div>
 
-    <!-- Main editor + panels -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 border-x border-b border-slate-800 rounded-b-xl overflow-hidden bg-slate-950">
-      <!-- Editor column -->
-      <div class="relative flex border-b lg:border-b-0 lg:border-r border-slate-800 min-h-[380px] max-h-[560px]">
-        <pre
-          id="line-numbers"
-          aria-hidden="true"
-          class="select-none shrink-0 w-11 py-4 pr-2 text-right font-mono text-sm leading-6 text-slate-500 bg-slate-900/60 overflow-hidden"
-        >1</pre>
-        <div class="relative flex-1 overflow-hidden">
-          <pre
-            id="highlight-layer"
-            aria-hidden="true"
-            class="absolute inset-0 m-0 p-4 font-mono text-sm leading-6 whitespace-pre overflow-auto pointer-events-none"
-          ></pre>
-          <textarea
-            id="code-input"
-            spellcheck="false"
-            autocomplete="off"
-            autocapitalize="off"
-            aria-label="SuLang source code editor"
-            class="relative z-10 w-full h-full min-h-[380px] resize-none p-4 font-mono text-sm leading-6 bg-transparent text-transparent caret-su-400 focus:outline-none overflow-auto whitespace-pre"
-          >{PLAYGROUND_EXAMPLES[0].code}</textarea>
-        </div>
-      </div>
+    <!-- Collapsible Stdin drawer -->
+    <div id="stdin-drawer" class="hidden mb-4 rounded-xl border border-slate-800 bg-slate-900/80 p-3 sm:p-4">
+      <label for="stdin-input" class="block text-xs font-medium text-slate-300 mb-1.5">
+        Standard input lines (consumed by <code class="text-su-400 font-mono">input()</code>, one line per call):
+      </label>
+      <textarea
+        id="stdin-input"
+        rows="2"
+        placeholder="Sumangal"
+        class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-200 focus:border-su-500 focus:outline-none"
+      ></textarea>
+    </div>
 
-      <!-- Output / Errors column -->
-      <div class="flex flex-col min-h-[380px] max-h-[560px]">
-        <div class="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-slate-900/70">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Output</span>
-          <span id="run-stats" class="text-xs font-mono text-slate-500">Ready</span>
-        </div>
-        <pre
-          id="output-panel"
-          class="flex-1 p-4 font-mono text-sm text-slate-200 whitespace-pre-wrap overflow-auto"
-        >Click "Run" to execute your SuLang program.</pre>
-
-        <div id="error-container" class="hidden border-t border-red-900/60 bg-red-950/30">
-          <div class="px-4 py-1.5 border-b border-red-900/40 text-xs font-semibold uppercase tracking-wider text-red-400">
-            Errors
+    <!-- IDE Shell -->
+    <div class="rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl overflow-hidden">
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-800 bg-slate-900/95 px-3 sm:px-4 py-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="hidden sm:flex items-center gap-1.5">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
           </div>
+          <span class="hidden md:inline-block px-2 py-0.5 rounded bg-slate-800/60 font-mono text-[11px] text-slate-300">
+            main.su
+          </span>
+          <select
+            id="example-select"
+            aria-label="Choose SuLang example"
+            class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs sm:text-sm text-slate-200 focus:border-su-500 focus:outline-none max-w-[190px] sm:max-w-none"
+          >
+            {PLAYGROUND_EXAMPLES.map((ex) => (
+              <option value={ex.id}>{ex.title}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button
+            id="btn-run"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-su-500 hover:bg-su-400 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-su-500/25 transition"
+          >
+            <Play class="w-3.5 h-3.5" />
+            <span>Run</span>
+          </button>
+          <button
+            id="btn-reset"
+            type="button"
+            title="Reset example"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 text-xs transition"
+          >
+            <RotateCcw class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+          <button
+            id="btn-copy"
+            type="button"
+            title="Copy code"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 text-xs transition"
+          >
+            <Copy class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">Copy</span>
+          </button>
+          <button
+            id="btn-download"
+            type="button"
+            title="Download main.su"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 text-xs transition"
+          >
+            <Download class="w-3.5 h-3.5" />
+            <span class="hidden md:inline">.su</span>
+          </button>
+          <button
+            id="btn-share"
+            type="button"
+            title="Copy shareable link"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-su-500/40 hover:border-su-500 text-su-400 text-xs transition"
+          >
+            <Share2 class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">Share</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile view switcher (<lg) -->
+      <div class="flex lg:hidden border-b border-slate-800 bg-slate-900/70 px-2 pt-2 gap-1 text-xs font-medium" role="tablist">
+        <button type="button" data-mobile-pane="editor" class="flex-1 px-2 py-2 rounded-t-lg border-b-2 border-su-500 text-su-400">
+          Editor
+        </button>
+        <button type="button" data-mobile-pane="output" class="flex-1 px-2 py-2 rounded-t-lg border-b-2 border-transparent text-slate-400">
+          Output
+        </button>
+        <button type="button" data-mobile-pane="tokens" class="flex-1 px-2 py-2 rounded-t-lg border-b-2 border-transparent text-slate-400">
+          Tokens
+        </button>
+        <button type="button" data-mobile-pane="ast" class="flex-1 px-2 py-2 rounded-t-lg border-b-2 border-transparent text-slate-400">
+          AST
+        </button>
+      </div>
+
+      <!-- Split workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[430px] lg:h-[580px]">
+        <!-- Editor pane -->
+        <div
+          id="pane-editor"
+          class="lg:col-span-6 relative flex border-b lg:border-b-0 lg:border-r border-slate-800 min-h-[380px] lg:min-h-0 overflow-hidden"
+        >
           <pre
-            id="error-panel"
-            class="p-4 font-mono text-xs text-red-300 whitespace-pre-wrap overflow-auto max-h-40"
-          ></pre>
+            id="line-numbers"
+            aria-hidden="true"
+            class="select-none shrink-0 w-11 py-4 pr-2.5 text-right font-mono text-xs sm:text-sm leading-6 text-slate-500 bg-slate-900/60 overflow-hidden"
+          >1</pre>
+          <div class="relative flex-1 overflow-hidden">
+            <pre
+              id="highlight-layer"
+              aria-hidden="true"
+              class="absolute inset-0 m-0 p-4 font-mono text-xs sm:text-sm leading-6 whitespace-pre overflow-auto pointer-events-none"
+            ></pre>
+            <textarea
+              id="code-input"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              aria-label="SuLang source code editor"
+              class="relative z-10 w-full h-full min-h-[380px] lg:min-h-0 resize-none p-4 font-mono text-xs sm:text-sm leading-6 bg-transparent text-transparent caret-su-400 focus:outline-none overflow-auto whitespace-pre"
+            >{PLAYGROUND_EXAMPLES[0].code}</textarea>
+          </div>
+        </div>
+
+        <!-- Inspector pane -->
+        <div id="pane-inspector" class="hidden lg:flex lg:col-span-6 flex-col min-h-[360px] lg:min-h-0 overflow-hidden">
+          <!-- Desktop inspector tabs -->
+          <div class="hidden lg:flex items-center justify-between border-b border-slate-800 bg-slate-900/70 px-2" role="tablist">
+            <div class="flex items-center gap-1">
+              <button type="button" data-inspector-tab="output" class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 border-su-500 text-su-400">
+                <Terminal class="w-3.5 h-3.5" />
+                Output
+              </button>
+              <button type="button" data-inspector-tab="tokens" class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white">
+                <Braces class="w-3.5 h-3.5" />
+                Tokens
+              </button>
+              <button type="button" data-inspector-tab="ast" class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white">
+                <ListTree class="w-3.5 h-3.5" />
+                AST
+              </button>
+            </div>
+            <span id="error-badge" class="hidden px-2 py-0.5 rounded-full bg-red-950/30 border border-red-900/60 text-[11px] font-mono text-red-400">
+              0 errors
+            </span>
+          </div>
+
+          <!-- Output view -->
+          <div id="view-output" class="flex-1 flex flex-col overflow-hidden">
+            <pre
+              id="output-panel"
+              class="flex-1 p-4 font-mono text-xs sm:text-sm text-slate-200 whitespace-pre-wrap overflow-auto leading-6"
+            >Click "Run" (or press Ctrl/Cmd + Enter) to execute your SuLang program.</pre>
+            <div id="error-container" class="hidden border-t border-red-900/60 bg-red-950/30">
+              <div class="px-4 py-1.5 border-b border-red-900/40 text-[11px] font-semibold uppercase tracking-wider text-red-400">
+                Diagnostics
+              </div>
+              <pre
+                id="error-panel"
+                class="p-4 font-mono text-xs text-red-300 whitespace-pre-wrap overflow-auto max-h-40"
+              ></pre>
+            </div>
+          </div>
+
+          <!-- Tokens view -->
+          <div id="view-tokens" class="hidden flex-1 overflow-auto p-3">
+            <table class="w-full text-left font-mono text-xs border-collapse">
+              <thead class="sticky top-0 bg-slate-900 text-slate-400">
+                <tr>
+                  <th class="px-2 py-1.5 border-b border-slate-800">Loc</th>
+                  <th class="px-2 py-1.5 border-b border-slate-800">Type</th>
+                  <th class="px-2 py-1.5 border-b border-slate-800">Lexeme</th>
+                </tr>
+              </thead>
+              <tbody id="tokens-body" class="text-slate-300 divide-y divide-slate-800/60">
+                <tr><td colspan="3" class="px-2 py-4 text-slate-500">Run code to inspect tokens.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- AST view -->
+          <div id="view-ast" class="hidden flex-1 overflow-auto p-4">
+            <pre id="ast-panel" class="font-mono text-xs text-slate-300 whitespace-pre-wrap leading-6">Run code to inspect the AST.</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900/95 px-4 py-1.5 text-[11px] font-mono text-slate-500">
+        <div class="flex items-center gap-3">
+          <span>SuLang (.su)</span>
+          <span id="cursor-pos">Ln 1, Col 1</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="run-stats">Ready</span>
+          <span class="hidden sm:inline text-slate-500">Ctrl/Cmd + Enter to run</span>
         </div>
       </div>
     </div>
 
-    <p id="status-toast" class="mt-3 text-xs text-su-400 h-4" role="status" aria-live="polite"></p>
+    <p id="status-toast" class="mt-3 text-xs font-medium text-su-400 h-4" role="status" aria-live="polite"></p>
   </div>
 
   <script>
@@ -131,12 +273,26 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
     const outputEl = document.getElementById("output-panel") as HTMLPreElement;
     const errorBox = document.getElementById("error-container") as HTMLDivElement;
     const errorEl = document.getElementById("error-panel") as HTMLPreElement;
+    const errorBadge = document.getElementById("error-badge") as HTMLSpanElement;
+    const tokensBody = document.getElementById("tokens-body") as HTMLTableSectionElement;
+    const astEl = document.getElementById("ast-panel") as HTMLPreElement;
     const statsEl = document.getElementById("run-stats") as HTMLSpanElement;
+    const cursorEl = document.getElementById("cursor-pos") as HTMLSpanElement;
     const toastEl = document.getElementById("status-toast") as HTMLParagraphElement;
+    const autorunEl = document.getElementById("autorun-toggle") as HTMLInputElement;
+    const stdinToggle = document.getElementById("stdin-toggle") as HTMLButtonElement;
+    const stdinDrawer = document.getElementById("stdin-drawer") as HTMLDivElement;
+    const stdinInput = document.getElementById("stdin-input") as HTMLTextAreaElement;
     const runBtn = document.getElementById("btn-run") as HTMLButtonElement;
     const resetBtn = document.getElementById("btn-reset") as HTMLButtonElement;
     const copyBtn = document.getElementById("btn-copy") as HTMLButtonElement;
+    const downloadBtn = document.getElementById("btn-download") as HTMLButtonElement;
     const shareBtn = document.getElementById("btn-share") as HTMLButtonElement;
+    const paneEditor = document.getElementById("pane-editor") as HTMLDivElement;
+    const paneInspector = document.getElementById("pane-inspector") as HTMLDivElement;
+    const viewOutput = document.getElementById("view-output") as HTMLDivElement;
+    const viewTokens = document.getElementById("view-tokens") as HTMLDivElement;
+    const viewAst = document.getElementById("view-ast") as HTMLDivElement;
 
     const showToast = (msg: string) => {
       toastEl.textContent = msg;
@@ -145,12 +301,55 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
       }, 2400);
     };
 
+    const escapeHtml = (text: string) =>
+      text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    const updateCursor = () => {
+      const before = inputEl.value.slice(0, inputEl.selectionStart);
+      const lines = before.split("\n");
+      cursorEl.textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1}`;
+    };
+
+    const setInspectorTab = (tab: "output" | "tokens" | "ast") => {
+      viewOutput.classList.toggle("hidden", tab !== "output");
+      viewTokens.classList.toggle("hidden", tab !== "tokens");
+      viewAst.classList.toggle("hidden", tab !== "ast");
+
+      document.querySelectorAll<HTMLButtonElement>("[data-inspector-tab]").forEach((btn) => {
+        const active = btn.dataset.inspectorTab === tab;
+        btn.classList.toggle("border-su-500", active);
+        btn.classList.toggle("text-su-400", active);
+        btn.classList.toggle("border-transparent", !active);
+        btn.classList.toggle("text-slate-400", !active);
+      });
+    };
+
+    const setMobilePane = (pane: "editor" | "output" | "tokens" | "ast") => {
+      const isEditor = pane === "editor";
+      paneEditor.classList.toggle("hidden", !isEditor);
+      paneInspector.classList.toggle("hidden", isEditor);
+      if (!isEditor) {
+        paneInspector.classList.add("flex");
+        setInspectorTab(pane);
+      } else {
+        paneInspector.classList.remove("flex");
+      }
+
+      document.querySelectorAll<HTMLButtonElement>("[data-mobile-pane]").forEach((btn) => {
+        const active = btn.dataset.mobilePane === pane;
+        btn.classList.toggle("border-su-500", active);
+        btn.classList.toggle("text-su-400", active);
+        btn.classList.toggle("border-transparent", !active);
+        btn.classList.toggle("text-slate-400", !active);
+      });
+    };
+
     const syncHighlight = () => {
       const code = inputEl.value;
-      // Add trailing newline so the highlighted overlay matches textarea height.
       highlightEl.innerHTML = highlightSuLang(code) + (code.endsWith("\n") ? " " : "\n");
       const count = code.split("\n").length;
       lineNumsEl.textContent = Array.from({ length: count }, (_, i) => String(i + 1)).join("\n");
+      updateCursor();
     };
 
     const syncScroll = () => {
@@ -159,10 +358,20 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
       lineNumsEl.scrollTop = inputEl.scrollTop;
     };
 
-    const execute = () => {
+    const execute = (switchMobileToOutput = false) => {
+      const stdinLines = stdinInput.value.split(/\r?\n/);
+      let stdinIdx = 0;
+
       const result = runPlayground(inputEl.value, {
-        input: (prompt) => window.prompt(prompt) ?? ""
+        includeDebug: true,
+        input: (prompt) => {
+          if (stdinInput.value.length > 0 && stdinIdx < stdinLines.length) {
+            return stdinLines[stdinIdx++];
+          }
+          return window.prompt(prompt) ?? "";
+        }
       });
+
       statsEl.textContent = `${result.tokenCount} tokens · ${result.durationMs.toFixed(1)} ms`;
 
       if (result.output.length > 0) {
@@ -177,16 +386,39 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
 
       if (result.errors.length > 0) {
         errorBox.classList.remove("hidden");
+        errorBadge.classList.remove("hidden");
+        errorBadge.textContent = `${result.errors.length} error${result.errors.length > 1 ? "s" : ""}`;
         errorEl.textContent = result.errors
           .map((e) => `[${e.phase} error] line ${e.line}:${e.column}: ${e.message}`)
           .join("\n");
       } else {
         errorBox.classList.add("hidden");
+        errorBadge.classList.add("hidden");
         errorEl.textContent = "";
+      }
+
+      if (result.tokens) {
+        const rows = result.tokens
+          .filter((t) => t.type !== "EOF")
+          .slice(0, 500)
+          .map(
+            (t) =>
+              `<tr><td class="px-2 py-1 text-slate-500">${t.line}:${t.column}</td><td class="px-2 py-1 text-su-400">${escapeHtml(t.type)}</td><td class="px-2 py-1">${escapeHtml(JSON.stringify(t.lexeme))}</td></tr>`
+          );
+        tokensBody.innerHTML =
+          rows.length > 0
+            ? rows.join("")
+            : `<tr><td colspan="3" class="px-2 py-4 text-slate-500">No tokens.</td></tr>`;
+      }
+
+      astEl.textContent = result.ast ?? "(no AST — fix lexer/syntax errors above)";
+
+      if (switchMobileToOutput && window.innerWidth < 1024) {
+        setMobilePane("output");
       }
     };
 
-    // Load shared snippet from URL hash if present.
+    // Load shared snippet from URL hash if present
     if (window.location.hash.startsWith("#code=")) {
       const payload = window.location.hash.slice("#code=".length);
       const decoded = decodeSnippet(payload);
@@ -200,12 +432,21 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
 
     syncHighlight();
 
-    inputEl.addEventListener("input", syncHighlight);
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    inputEl.addEventListener("input", () => {
+      syncHighlight();
+      if (autorunEl.checked) {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => execute(false), 300);
+      }
+    });
+    inputEl.addEventListener("click", updateCursor);
+    inputEl.addEventListener("keyup", updateCursor);
     inputEl.addEventListener("scroll", syncScroll);
     inputEl.addEventListener("keydown", (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
         event.preventDefault();
-        execute();
+        execute(true);
       } else if (event.key === "Tab") {
         event.preventDefault();
         const start = inputEl.selectionStart;
@@ -213,7 +454,38 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
         inputEl.value = inputEl.value.slice(0, start) + "    " + inputEl.value.slice(end);
         inputEl.selectionStart = inputEl.selectionEnd = start + 4;
         syncHighlight();
+      } else if (event.key === "Enter") {
+        const start = inputEl.selectionStart;
+        const before = inputEl.value.slice(0, start);
+        const currentLine = before.split("\n").pop() ?? "";
+        const indentMatch = /^(\s*)/.exec(currentLine);
+        let indent = indentMatch ? indentMatch[1] : "";
+        if (currentLine.trimEnd().endsWith("{")) indent += "    ";
+        if (indent.length > 0) {
+          event.preventDefault();
+          const end = inputEl.selectionEnd;
+          inputEl.value = inputEl.value.slice(0, start) + "\n" + indent + inputEl.value.slice(end);
+          inputEl.selectionStart = inputEl.selectionEnd = start + 1 + indent.length;
+          syncHighlight();
+        }
       }
+    });
+
+    stdinToggle.addEventListener("click", () => {
+      const open = stdinDrawer.classList.toggle("hidden") === false;
+      stdinToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-inspector-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setInspectorTab(btn.dataset.inspectorTab as "output" | "tokens" | "ast");
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-mobile-pane]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setMobilePane(btn.dataset.mobilePane as "editor" | "output" | "tokens" | "ast");
+      });
     });
 
     selectEl.addEventListener("change", () => {
@@ -221,18 +493,20 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
       if (example) {
         inputEl.value = example.code;
         syncHighlight();
-        execute();
+        execute(false);
       }
     });
 
-    runBtn.addEventListener("click", execute);
+    runBtn.addEventListener("click", () => execute(true));
 
     resetBtn.addEventListener("click", () => {
-      const example = PLAYGROUND_EXAMPLES.find((e) => e.id === selectEl.value) ?? PLAYGROUND_EXAMPLES[0];
+      const example =
+        PLAYGROUND_EXAMPLES.find((e) => e.id === selectEl.value) ?? PLAYGROUND_EXAMPLES[0];
       inputEl.value = example.code;
       syncHighlight();
-      outputEl.textContent = 'Click "Run" to execute your SuLang program.';
+      outputEl.textContent = 'Click "Run" (or press Ctrl/Cmd + Enter) to execute your SuLang program.';
       errorBox.classList.add("hidden");
+      errorBadge.classList.add("hidden");
       errorEl.textContent = "";
       statsEl.textContent = "Ready";
     });
@@ -244,6 +518,17 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
       } catch {
         showToast("Clipboard permission unavailable.");
       }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const blob = new Blob([inputEl.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${selectEl.value || "main"}.su`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${selectEl.value || "main"}.su`);
     });
 
     shareBtn.addEventListener("click", async () => {
@@ -261,5 +546,8 @@ import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
         showToast("Updated URL hash with snippet.");
       }
     });
+
+    // Run initial program immediately so users see live output on load.
+    execute(false);
   </script>
 </Layout>
