@@ -9,5 +9,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "always",
-  "ignore": ["@su-lang/website", "@su-lang/docs"]
+  "ignore": ["@su-lang/website", "@su-lang/docs", "sulang-vscode"]
 }
