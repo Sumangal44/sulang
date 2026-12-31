@@ -4,56 +4,143 @@ import * as path from "path";
 import * as readline from "readline";
 import { Lexer } from "@su-lang/lexer";
 import { Parser } from "@su-lang/parser";
-import { Interpreter } from "@su-lang/runtime";
-import { createResolveModule, createFileModule } from "@su-lang/stdlib";
+import { Interpreter, SemanticAnalyzer, stringifyValue } from "@su-lang/runtime";
+import { createCliModuleResolver, reportLexErrors, reportParseErrors, reportRuntimeError, reportSemanticErrors } from "./commands/run.ts";
+import { CLI_VERSION } from "./commands/version.ts";
+import { clearScreen } from "./terminal.ts";
 
 const HISTORY_FILE = path.join(os.homedir(), ".su_lang_history");
+const MAX_HISTORY = 100;
 
-export async function repl(): Promise<void> {
+export interface ReplOptions {
+  allowFs?: boolean;
+  fsRoot?: string;
+}
+
+function loadHistory(): string[] {
+  try {
+    if (!fs.existsSync(HISTORY_FILE)) return [];
+    return fs
+      .readFileSync(HISTORY_FILE, "utf8")
+      .split(/\r?\n/)
+      .filter((line) => line.length > 0)
+      .slice(-MAX_HISTORY)
+      .reverse();
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(history: string[]): void {
+  try {
+    const entries = [...history].reverse().slice(-MAX_HISTORY);
+    fs.writeFileSync(HISTORY_FILE, entries.join("\n") + (entries.length ? "\n" : ""), "utf8");
+  } catch {
+    // Ignore history write failures (e.g., read-only home directory).
+  }
+}
+
+function computeBracketDepth(source: string): { depth: number; inString: boolean } {
+  let depth = 0;
+  let inString = false;
+  let inBlockComment = false;
+
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    const next = source[i + 1];
+
+    if (inBlockComment) {
+      if (ch === "*" && next === "/") {
+        inBlockComment = false;
+        i++;
+      }
+      continue;
+    }
+
+    if (inString) {
+      if (ch === "\\") i++;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+
+    if (ch === "/" && next === "/") {
+      while (i < source.length && source[i] !== "\n") i++;
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      inBlockComment = true;
+      i++;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === "{" || ch === "(" || ch === "[") {
+      depth++;
+    } else if (ch === "}" || ch === ")" || ch === "]") {
+      depth = Math.max(0, depth - 1);
+    }
+  }
+
+  return { depth, inString };
+}
+
+export async function repl(options: ReplOptions = {}): Promise<void> {
+  const resolveModule = createCliModuleResolver(process.cwd(), options);
   const interpreter = new Interpreter({
-    output: (text: string) => {
-      process.stdout.write(text);
-    },
-    resolveModule: createResolveModule({ file: { rootDir: process.cwd(), readFile: () => "", writeFile: () => {}, exists: () => false } })
+    output: (text: string) => process.stdout.write(text),
+    resolveModule,
+    currentDir: process.cwd()
+  });
+  const analyzer = new SemanticAnalyzer({
+    globals: interpreter.getGlobalNames()
   });
 
+  const history = loadHistory();
   const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout,
-    prompt: "> ",
-    historySize: 100
+    history,
+    historySize: MAX_HISTORY,
+    terminal: process.stdin.isTTY === true
   });
 
-  try {
-    if (fs.existsSync(HISTORY_FILE)) {
-      // @ts-ignore - readHistory exists on the interface
-      rl.readHistory(HISTORY_FILE);
-    }
-  } catch {
-    // ignore
-  }
+  let closed = false;
+  rl.on("close", () => {
+    closed = true;
+  });
 
-  console.log("SuLang REPL 0.1.0");
-  console.log("Type :exit or :quit to leave. Type :clear to clear the screen.");
+  console.log(`SuLang REPL ${CLI_VERSION}`);
+  console.log("Type :exit or :quit to leave, :clear to clear, :help for commands.");
 
   let buffer = "";
-  let depth = 0;
-  let inString = false;
 
-  rl.setPrompt("> ");
+  const ask = (prompt: string): Promise<string | null> =>
+    new Promise((resolve) => {
+      if (closed) {
+        resolve(null);
+        return;
+      }
+      const onClose = () => resolve(null);
+      rl.once("close", onClose);
+      rl.question(prompt, (answer) => {
+        rl.removeListener("close", onClose);
+        resolve(answer);
+      });
+    });
 
   for (;;) {
-    const line = await new Promise<string>((resolve) => rl.question("> ", resolve));
-    const trimmed = line.trim();
+    const prompt = buffer === "" ? "> " : "... ";
+    const line = await ask(prompt);
+    if (line === null) break;
 
-    // Commands.
-    if (depth === 0) {
+    const trimmed = line.trim();
+    if (buffer === "") {
       const lower = trimmed.toLowerCase();
       if (lower === ":exit" || lower === ":quit" || lower === ".exit") {
         break;
       }
       if (lower === ":clear" || lower === ".clear") {
-        process.stdout.write("\x1Bc");
+        clearScreen();
         continue;
       }
       if (lower === ":help" || lower === ".help") {
@@ -70,76 +157,52 @@ export async function repl(): Promise<void> {
     }
 
     buffer += (buffer === "" ? "" : "\n") + line;
-
-    // Track bracket/string depth for multi-line support.
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (inString) {
-        if (ch === "\\") i++; // skip escaped char
-        else if (ch === '"') inString = false;
-        continue;
-      }
-      if (ch === '"') inString = true;
-      else if (ch === "{" || ch === "(" || ch === "[") depth++;
-      else if (ch === "}" || ch === ")" || ch === "]") depth--;
-    }
-
-    if (depth > 0) {
-      rl.setPrompt("... ");
+    const { depth, inString } = computeBracketDepth(buffer);
+    if (depth > 0 || inString) {
       continue;
     }
 
-    rl.setPrompt("> ");
-
     const source = buffer;
     buffer = "";
-    depth = 0;
 
     try {
-      const lexer = new Lexer(source);
-      const { tokens, errors: lexErrors } = lexer.scanTokens();
+      const { tokens, errors: lexErrors } = new Lexer(source).scanTokens();
       if (lexErrors.length > 0) {
-        for (const e of lexErrors) {
-          console.error(`[lexer error] ${e.message}`);
-        }
+        reportLexErrors(lexErrors);
         continue;
       }
 
-      const parser = new Parser(tokens);
-      const { statements, errors: parseErrors } = parser.parse();
+      const { statements, errors: parseErrors } = new Parser(tokens).parse();
       if (parseErrors.length > 0) {
-        // If the error looks like incomplete input, keep buffering.
-        const incomplete = parseErrors.some(
-          (e) => /expect|unexpected|unterminated/i.test(e.message)
-        );
-        if (incomplete && depth === 0) {
-          buffer = source;
-          depth = 0;
-          rl.setPrompt("... ");
-          continue;
-        }
-        for (const e of parseErrors) {
-          const tokenPart = e.token ? ` near '${e.token}'` : "";
-          console.error(`[parse error] ${e.message}${tokenPart}`);
-        }
+        reportParseErrors(parseErrors);
         continue;
       }
+
+      const analysis = analyzer.analyzeIncremental(statements);
+      if (analysis.errors.length > 0) {
+        reportSemanticErrors(analysis.errors);
+        continue;
+      }
+      interpreter.applyResolutions(analysis.resolutions);
 
       const result = interpreter.interpret(statements);
       if (!result.ok) {
-        console.error(`[runtime error] line ${result.error.line}:${result.error.column}: ${result.error.message}`);
+        reportRuntimeError(result.error);
+        continue;
+      }
+
+      const last = statements[statements.length - 1];
+      if (last && last.kind === "Expression" && result.value.type !== "null") {
+        console.log(stringifyValue(result.value));
       }
     } catch (error) {
       console.error(`[error] ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
-  try {
-    // @ts-ignore
-    rl.writeHistory(HISTORY_FILE);
-  } catch {
-    // ignore
+  saveHistory(history);
+  if (!closed) {
+    rl.close();
   }
-  rl.close();
   console.log("Goodbye!");
 }

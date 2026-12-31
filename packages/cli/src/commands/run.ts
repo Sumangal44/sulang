@@ -1,90 +1,243 @@
 import * as fs from "fs";
 import * as path from "path";
 import { Lexer } from "@su-lang/lexer";
-import { Parser } from "@su-lang/parser";
-import { Interpreter, RuntimeError } from "@su-lang/runtime";
-import { createResolveModule, createFileModule } from "@su-lang/stdlib";
-import type { ParseError } from "@su-lang/parser";
+import { Parser, type ParseError } from "@su-lang/parser";
+import {
+  Interpreter,
+  SemanticAnalyzer,
+  type RuntimeError,
+  type SemanticError,
+  type SValue
+} from "@su-lang/runtime";
+import { createResolveModule, resolveSandboxedPath } from "@su-lang/stdlib";
 
 export interface RunOptions {
   eval?: boolean;
+  /** Explicitly grant `stdlib/file` access confined to the script directory (or `--fs-root`). */
+  allowFs?: boolean;
+  /** Custom sandbox root directory for `stdlib/file` (implies `--allow-fs`). */
+  fsRoot?: string;
 }
 
 /**
- * Runs a SuLang source file end-to-end: lex, parse, interpret.
+ * Create a synchronous stdin line reader using `fs.readSync` so `input()`
+ * works cleanly with both interactive terminals and piped stdin.
+ */
+function readStdinLine(prompt: string): string {
+  if (prompt) {
+    process.stdout.write(prompt);
+  }
+  const buffer = Buffer.alloc(1);
+  const bytes: number[] = [];
+  for (;;) {
+    let bytesRead = 0;
+    try {
+      bytesRead = fs.readSync(0, buffer, 0, 1, null);
+    } catch {
+      break;
+    }
+    if (bytesRead === 0) break;
+    const byte = buffer[0];
+    if (byte === 10) break; // \n
+    if (byte !== 13) bytes.push(byte); // ignore \r
+  }
+  return Buffer.from(bytes).toString("utf8");
+}
+
+/**
+ * Create a module resolver supporting `stdlib/*` and safe relative `.su` file
+ * imports confined to `moduleRoot`.
+ */
+export function createCliModuleResolver(
+  moduleRoot: string,
+  options: { allowFs?: boolean; fsRoot?: string } = {}
+) {
+  const fileCache = new Map<string, Record<string, SValue>>();
+  const loadingFiles = new Set<string>();
+  const resolvedRoot = path.resolve(moduleRoot);
+
+  const filePermission =
+    options.allowFs || options.fsRoot
+      ? {
+          rootDir: path.resolve(options.fsRoot ?? resolvedRoot),
+          readFile: (filePath: string): string => fs.readFileSync(filePath, "utf8"),
+          writeFile: (filePath: string, content: string): void => {
+            fs.writeFileSync(filePath, content, "utf8");
+          },
+          exists: (filePath: string): boolean => fs.existsSync(filePath)
+        }
+      : undefined;
+
+  const resolveModule = createResolveModule({
+    console: {
+      output: (text: string) => process.stdout.write(text),
+      input: readStdinLine
+    },
+    file: filePermission,
+    fallbackResolver: (moduleName: string, importerDir: string | null) => {
+      if (moduleName === "stdlib/file") {
+        throw new Error(
+          "Filesystem access is disabled by default. Re-run with --allow-fs (and optionally --fs-root <dir>) to use stdlib/file."
+        );
+      }
+      if (!moduleName.startsWith(".") && !moduleName.endsWith(".su")) {
+        return null;
+      }
+
+      const baseDir = importerDir ? path.resolve(importerDir) : resolvedRoot;
+      const candidateRaw = moduleName.endsWith(".su") ? moduleName : `${moduleName}.su`;
+      const requested = path.resolve(baseDir, candidateRaw);
+      const safePath = resolveSandboxedPath(resolvedRoot, requested);
+
+      if (!fs.existsSync(safePath) || !fs.statSync(safePath).isFile()) {
+        return null;
+      }
+      if (fileCache.has(safePath)) {
+        return fileCache.get(safePath)!;
+      }
+      if (loadingFiles.has(safePath)) {
+        throw new Error(`Circular module import detected: ${moduleName}`);
+      }
+
+      loadingFiles.add(safePath);
+      try {
+        const modSource = fs.readFileSync(safePath, "utf8");
+        const { tokens, errors: lexErrors } = new Lexer(modSource).scanTokens();
+        if (lexErrors.length > 0) {
+          throw new Error(`Module '${moduleName}' lexer error: ${lexErrors[0].message}`);
+        }
+        const { statements, errors: parseErrors } = new Parser(tokens).parse();
+        if (parseErrors.length > 0) {
+          throw new Error(`Module '${moduleName}' parse error: ${parseErrors[0].message}`);
+        }
+
+        const modInterpreter = new Interpreter({
+          output: (text: string) => process.stdout.write(text),
+          input: readStdinLine,
+          resolveModule,
+          currentDir: path.dirname(safePath)
+        });
+        const modAnalyzer = new SemanticAnalyzer({
+          globals: modInterpreter.getGlobalNames()
+        });
+        const analysis = modAnalyzer.analyze(statements);
+        if (analysis.errors.length > 0) {
+          throw new Error(`Module '${moduleName}' semantic error: ${analysis.errors[0].message}`);
+        }
+        modInterpreter.applyResolutions(analysis.resolutions);
+
+        const modResult = modInterpreter.interpret(statements);
+        if (!modResult.ok) {
+          throw new Error(`Module '${moduleName}' runtime error: ${modResult.error.message}`);
+        }
+
+        const allBindings = modInterpreter.getExports();
+        const builtinNames = new Set(["print", "println", "input"]);
+        const exports: Record<string, SValue> = {};
+        for (const [k, v] of Object.entries(allBindings)) {
+          if (!builtinNames.has(k)) {
+            exports[k] = v;
+          }
+        }
+        fileCache.set(safePath, exports);
+        return exports;
+      } finally {
+        loadingFiles.delete(safePath);
+      }
+    }
+  });
+
+  return resolveModule;
+}
+
+/**
+ * Runs a SuLang source file end-to-end: lex, parse, semantic analysis, interpret.
  */
 export function runCommand(file: string, options: RunOptions = {}): void {
-  const source = fs.readFileSync(file, "utf8");
+  const absoluteFile = path.resolve(file);
+  if (!fs.existsSync(absoluteFile)) {
+    console.error(`[error] File not found: ${file}`);
+    process.exitCode = 1;
+    return;
+  }
 
-  const lexer = new Lexer(source);
-  const { tokens, errors: lexErrors } = lexer.scanTokens();
+  let source: string;
+  try {
+    source = fs.readFileSync(absoluteFile, "utf8");
+  } catch (error) {
+    console.error(`[error] Could not read file '${file}': ${(error as Error).message}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  const { tokens, errors: lexErrors } = new Lexer(source).scanTokens();
   if (lexErrors.length > 0) {
     reportLexErrors(lexErrors);
     process.exitCode = 1;
     return;
   }
 
-  const parser = new Parser(tokens);
-  const { statements, errors: parseErrors } = parser.parse();
+  const { statements, errors: parseErrors } = new Parser(tokens).parse();
   if (parseErrors.length > 0) {
     reportParseErrors(parseErrors);
     process.exitCode = 1;
     return;
   }
 
-  const interpreter = createInterpreter(path.dirname(file));
-  const result = interpreter.interpret(statements);
-
-  if (!result.ok) {
-    reportRuntimeError(result.error);
-    process.exitCode = 1;
+  if (options.eval === false) {
     return;
   }
 
-  if (options.eval !== false && result.ok) {
-    // Print the value of the last top-level expression if it isn't null.
-    const last = statements[statements.length - 1];
-    if (last && last.kind === "Expression") {
-      // Already printed by print/println; nothing extra here.
-    }
+  const scriptDir = path.dirname(absoluteFile);
+  const resolveModule = createCliModuleResolver(scriptDir, {
+    allowFs: options.allowFs,
+    fsRoot: options.fsRoot
+  });
+
+  const interpreter = new Interpreter({
+    output: (text: string) => process.stdout.write(text),
+    input: readStdinLine,
+    resolveModule,
+    currentDir: scriptDir
+  });
+
+  const analyzer = new SemanticAnalyzer({
+    globals: interpreter.getGlobalNames()
+  });
+  const analysis = analyzer.analyze(statements);
+  if (analysis.errors.length > 0) {
+    reportSemanticErrors(analysis.errors);
+    process.exitCode = 1;
+    return;
+  }
+  interpreter.applyResolutions(analysis.resolutions);
+
+  const result = interpreter.interpret(statements);
+  if (!result.ok) {
+    reportRuntimeError(result.error);
+    process.exitCode = 1;
   }
 }
 
-function createInterpreter(rootDir: string): Interpreter {
-  const resolveModule = createResolveModule({
-    file: {
-      rootDir,
-      readFile: (filePath: string): string => fs.readFileSync(filePath, "utf8"),
-      writeFile: (filePath: string, content: string): void => {
-        fs.writeFileSync(filePath, content, "utf8");
-      },
-      exists: (filePath: string): boolean => fs.existsSync(filePath)
-    }
-  });
-
-  return new Interpreter({
-    output: (text: string) => {
-      process.stdout.write(text);
-    },
-    resolveModule
-  });
-}
-
-function reportLexErrors(errors: { message: string; line: number; column: number }[]): void {
+export function reportLexErrors(errors: { message: string; line: number; column: number }[]): void {
   for (const error of errors) {
     console.error(`[lexer error] line ${error.line}:${error.column}: ${error.message}`);
   }
 }
 
-function reportParseErrors(errors: ParseError[]): void {
+export function reportParseErrors(errors: ParseError[]): void {
   for (const error of errors) {
     const tokenPart = error.token ? ` near '${error.token}'` : "";
-    console.error(
-      `[parse error] line ${error.line}:${error.column}: ${error.message}${tokenPart}`
-    );
+    console.error(`[parse error] line ${error.line}:${error.column}: ${error.message}${tokenPart}`);
   }
 }
 
-function reportRuntimeError(error: RuntimeError): void {
+export function reportSemanticErrors(errors: SemanticError[]): void {
+  for (const error of errors) {
+    console.error(`[semantic error] line ${error.line}:${error.column}: ${error.message}`);
+  }
+}
+
+export function reportRuntimeError(error: RuntimeError): void {
   console.error(`[runtime error] line ${error.line}:${error.column}: ${error.message}`);
 }

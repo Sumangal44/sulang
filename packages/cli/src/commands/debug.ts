@@ -1,17 +1,23 @@
 import * as fs from "fs";
+import * as path from "path";
 import { Lexer } from "@su-lang/lexer";
 import { Parser } from "@su-lang/parser";
 import { AstPrinter } from "@su-lang/ast";
+import { SemanticAnalyzer } from "@su-lang/runtime";
+import { reportLexErrors, reportParseErrors, reportSemanticErrors } from "./run.ts";
 
 export function debugCommand(file: string): void {
-  const source = fs.readFileSync(file, "utf8");
+  const absoluteFile = path.resolve(file);
+  if (!fs.existsSync(absoluteFile)) {
+    console.error(`[error] File not found: ${file}`);
+    process.exitCode = 1;
+    return;
+  }
 
-  const lexer = new Lexer(source);
-  const { tokens, errors: lexErrors } = lexer.scanTokens();
+  const source = fs.readFileSync(absoluteFile, "utf8");
+  const { tokens, errors: lexErrors } = new Lexer(source).scanTokens();
   if (lexErrors.length > 0) {
-    for (const error of lexErrors) {
-      console.error(`[lexer error] line ${error.line}:${error.column}: ${error.message}`);
-    }
+    reportLexErrors(lexErrors);
     process.exitCode = 1;
     return;
   }
@@ -21,13 +27,9 @@ export function debugCommand(file: string): void {
     console.log(`${token.line}:${token.column}  ${token.type}  ${JSON.stringify(token.lexeme)}`);
   }
 
-  const parser = new Parser(tokens);
-  const { statements, errors: parseErrors } = parser.parse();
+  const { statements, errors: parseErrors } = new Parser(tokens).parse();
   if (parseErrors.length > 0) {
-    for (const error of parseErrors) {
-      const tokenPart = error.token ? ` near '${error.token}'` : "";
-      console.error(`[parse error] line ${error.line}:${error.column}: ${error.message}${tokenPart}`);
-    }
+    reportParseErrors(parseErrors);
     process.exitCode = 1;
     return;
   }
@@ -35,4 +37,14 @@ export function debugCommand(file: string): void {
   console.log("\n== AST ==");
   const printer = new AstPrinter();
   console.log(printer.print(statements));
+
+  const analyzer = new SemanticAnalyzer();
+  const { errors: semanticErrors } = analyzer.analyze(statements);
+  if (semanticErrors.length > 0) {
+    console.log("\n== Semantic Errors ==");
+    reportSemanticErrors(semanticErrors);
+    process.exitCode = 1;
+  } else {
+    console.log("\n== Semantic Analysis ==\nOK");
+  }
 }
