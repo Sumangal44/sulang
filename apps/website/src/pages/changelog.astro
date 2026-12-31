@@ -1,0 +1,20 @@
+---
+import Layout from "../layouts/MainLayout.astro";
+import ReleaseCard from "../components/ReleaseCard.astro";
+---
+
+<Layout title="Changelog — SuLang">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-bold text-white mb-8">Changelog</h1>
+    <ReleaseCard version="0.1.0" date="January 1, 2026" highlights={[
+      "Initial release",
+      "Tree-walking interpreter",
+      "Standard library (console, math, string, array, object, json, file, time)",
+      "CLI and REPL",
+      "Astro website and VitePress documentation"
+    ]} />
+    <p class="mt-8 text-slate-500">
+      Detailed release notes are generated from Changesets and published with each release.
+    </p>
+  </div>
+</Layout>
