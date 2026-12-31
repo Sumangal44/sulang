@@ -12,7 +12,7 @@ function run(source: string) {
   const interp = new Interpreter({ output: (t) => out.push(t) });
   const result = interp.interpret(statements);
   if (!result.ok) throw new Error("runtime: " + result.error.message);
-  return out.join("\n");
+  return out.join("").replace(/\n+$/, "");
 }
 
 describe("SuLang interpreter", () => {

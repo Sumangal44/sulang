@@ -18,6 +18,8 @@ export class Lexer {
   private current = 0;
   private line = 1;
   private column = 1;
+  private tokenStartLine = 1;
+  private tokenStartColumn = 1;
 
   constructor(source: string) {
     this.source = source;
@@ -39,6 +41,8 @@ export class Lexer {
   }
 
   private scanToken(): void {
+    this.tokenStartLine = this.line;
+    this.tokenStartColumn = this.column;
     const char = this.advance();
 
     switch (char) {
@@ -159,8 +163,32 @@ export class Lexer {
   }
 
   private scanString(): void {
+    const value: string[] = [];
     while (this.peek() !== '"' && !this.isAtEnd()) {
-      this.advance();
+      const char = this.advance();
+      if (char === "\\" && !this.isAtEnd()) {
+        const next = this.advance();
+        switch (next) {
+          case "n":
+            value.push("\n");
+            break;
+          case "t":
+            value.push("\t");
+            break;
+          case "r":
+            value.push("\r");
+            break;
+          case '"':
+          case "\\":
+            value.push(next);
+            break;
+          default:
+            value.push(next);
+            break;
+        }
+      } else {
+        value.push(char);
+      }
     }
 
     if (this.isAtEnd()) {
@@ -170,8 +198,7 @@ export class Lexer {
 
     // Closing quote.
     this.advance();
-    const value = this.source.slice(this.start + 1, this.current - 1);
-    this.addToken("STRING", value);
+    this.addToken("STRING", value.join(""));
   }
 
   private scanNumber(): void {
@@ -235,7 +262,7 @@ export class Lexer {
       literal === undefined
         ? this.source.slice(this.start, this.current)
         : String(literal);
-    this.tokens.push(token(type, text, this.line, this.column));
+    this.tokens.push(token(type, text, this.tokenStartLine, this.tokenStartColumn));
   }
 
   private errorAtCurrent(message: string): void {

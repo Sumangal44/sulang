@@ -426,7 +426,7 @@ export class Parser {
   private unary(): Expression {
     if (this.match("!", "-")) {
       const operator = this.previous();
-      const right = this.unary();
+      const right = this.exponent();
       return {
         kind: "Unary",
         operator,
@@ -434,7 +434,18 @@ export class Parser {
         location: this.locationOf(operator)
       };
     }
-    return this.call();
+    return this.exponent();
+  }
+
+  // Exponentiation (**), right-associative, binds tighter than unary minus.
+  private exponent(): Expression {
+    let base = this.call();
+    while (this.match("**")) {
+      const operator = this.previous();
+      const exp = this.exponent();
+      base = this.binary(base, operator, exp);
+    }
+    return base;
   }
 
   private call(): Expression {

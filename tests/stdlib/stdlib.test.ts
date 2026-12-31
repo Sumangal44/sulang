@@ -23,7 +23,7 @@ function runWithStdlib(source: string, rootDir: string = "/tmp/su-test") {
   });
   const result = interp.interpret(statements);
   if (!result.ok) throw new Error("runtime: " + result.error.message);
-  return out.join("\n");
+  return out.join("").replace(/\n+$/, "");
 }
 
 describe("SuLang standard library", () => {
