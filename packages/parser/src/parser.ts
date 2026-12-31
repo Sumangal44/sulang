@@ -98,7 +98,7 @@ export class Parser {
       value = this.expression();
     }
 
-    this.consume(";", "Expect ';' after variable declaration.");
+    this.match(";");
 
     return {
       kind: "VarDecl",
@@ -172,7 +172,7 @@ export class Parser {
     }
     this.consume("FROM", "Expect 'from' after import name.");
     const module = this.consume("STRING", "Expect module path string.");
-    this.consume(";", "Expect ';' after import statement.");
+    this.match(";");
     return {
       kind: "Import",
       name,
@@ -193,11 +193,11 @@ export class Parser {
     if (this.match("INPUT")) return this.inputStatement();
     if (this.match("RETURN")) return this.returnStatement();
     if (this.match("BREAK")) {
-      this.consume(";", "Expect ';' after 'break'.");
+      this.match(";");
       return { kind: "Break", location: this.locationOf(this.previous()) };
     }
     if (this.match("CONTINUE")) {
-      this.consume(";", "Expect ';' after 'continue'.");
+      this.match(";");
       return { kind: "Continue", location: this.locationOf(this.previous()) };
     }
     if (this.match("{")) return this.blockStatement();
@@ -266,7 +266,7 @@ export class Parser {
   private printStatement(): ExpressionStatement {
     const isLn = this.previous().type === "PRINTLN";
     const value = this.expression();
-    this.consume(";", "Expect ';' after value.");
+    this.match(";");
     return {
       kind: "Expression",
       expression: {
@@ -290,7 +290,7 @@ export class Parser {
 
   private inputStatement(): ExpressionStatement {
     const value = this.expression();
-    this.consume(";", "Expect ';' after input prompt.");
+    this.match(";");
     return {
       kind: "Expression",
       expression: {
@@ -309,10 +309,10 @@ export class Parser {
 
   private returnStatement(): ReturnStatement {
     let value: Expression | null = null;
-    if (!this.check(";")) {
+    if (!this.check(";") && !this.check("}") && !this.isAtEnd()) {
       value = this.expression();
     }
-    this.consume(";", "Expect ';' after return value.");
+    this.match(";");
     return {
       kind: "Return",
       value,
@@ -322,7 +322,7 @@ export class Parser {
 
   private expressionStatement(): ExpressionStatement {
     const expression = this.expression();
-    this.consume(";", "Expect ';' after expression.");
+    this.match(";");
     return {
       kind: "Expression",
       expression,
@@ -344,15 +344,27 @@ export class Parser {
     if (this.match("=", "+=", "-=", "*=", "/=")) {
       const equals = this.previous();
       const value = this.assignment();
+      const op = equals.lexeme;
 
       if (expr.kind === "Variable") {
+        let assigned = value;
+        // Compound assignment: x += y  becomes  x = x + y.
+        if (op === "+=") {
+          assigned = { kind: "Binary", left: expr, operator: { ...equals, lexeme: "+" }, right: value, location: expr.location };
+        } else if (op === "-=") {
+          assigned = { kind: "Binary", left: expr, operator: { ...equals, lexeme: "-" }, right: value, location: expr.location };
+        } else if (op === "*=") {
+          assigned = { kind: "Binary", left: expr, operator: { ...equals, lexeme: "*" }, right: value, location: expr.location };
+        } else if (op === "/=") {
+          assigned = { kind: "Binary", left: expr, operator: { ...equals, lexeme: "/" }, right: value, location: expr.location };
+        }
         return {
           kind: "Assignment",
           name: expr.name,
           object: null,
           property: null,
           computed: false,
-          value,
+          value: assigned,
           location: {
             line: expr.location.line,
             column: expr.location.column

@@ -1,0 +1,7 @@
+let user = {
+    name: "Sumangal",
+    age: 20
+}
+print(user.name)
+user.age = 21
+print(user.age)

@@ -1,0 +1,21 @@
+fun add(a, b) {
+    return a + b
+}
+
+fun fact(n) {
+    if n <= 1 {
+        return 1
+    }
+    return n * fact(n - 1)
+}
+
+print(add(2, 3))
+print(fact(5))
+
+let makeAdder = fun(x) {
+    return fun(y) {
+        return x + y
+    }
+}
+let add5 = makeAdder(5)
+print(add5(10))

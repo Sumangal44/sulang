@@ -1,0 +1,7 @@
+let name = "Sumangal"
+let age = 20
+const PI = 3.14159
+
+print(name)
+print(age)
+print(PI)

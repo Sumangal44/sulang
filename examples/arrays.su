@@ -1,0 +1,10 @@
+let numbers = [10, 20, 30]
+print(numbers[0])
+numbers.push(40)
+print(numbers.length)
+print(numbers[3])
+
+let doubled = numbers.map(fun(x) { return x * 2 })
+for d in doubled {
+    print(d)
+}

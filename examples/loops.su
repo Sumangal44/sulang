@@ -1,0 +1,18 @@
+let sum = 0
+for i in 1..5 {
+    sum += i
+}
+print("sum:", sum)
+
+let n = 0
+while n < 3 {
+    print("n:", n)
+    n += 1
+}
+
+for i in 1..5 {
+    if i == 3 {
+        continue
+    }
+    print("continue:", i)
+}
