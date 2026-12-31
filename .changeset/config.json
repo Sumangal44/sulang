@@ -8,6 +8,6 @@
   ],
   "access": "public",
   "baseBranch": "main",
-  "updateInternalDependencies": "always",
+  "updateInternalDependencies": "patch",
   "ignore": ["@su-lang/website", "@su-lang/docs", "sulang-vscode"]
 }
