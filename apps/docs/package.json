@@ -1,0 +1,15 @@
+{
+  "name": "@su-lang/docs",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Official SuLang documentation (VitePress).",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.0.0",
+    "@types/node": "^22.0.0"
+  }
+}
