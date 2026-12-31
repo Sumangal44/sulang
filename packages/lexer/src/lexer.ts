@@ -63,6 +63,9 @@ export class Lexer {
       case ",":
         this.addToken(",");
         break;
+      case ":":
+        this.addToken(":");
+        break;
       case ".":
         if (this.match(".")) this.addToken("..");
         else this.addToken(".");

@@ -577,6 +577,20 @@ export class Interpreter {
       );
     }
 
+    if (isArray(object)) {
+      // Array member access: .length or bound methods (.push, .pop, ...).
+      if (key === "length") {
+        return makeNumber(object.items.length);
+      }
+      const method = arrayMethod(object, key);
+      if (method) return method;
+      throw new RuntimeError(
+        `Undefined property: ${key}`,
+        expression.property ? (expression.property as Token).line : 0,
+        expression.property ? (expression.property as Token).column : 0
+      );
+    }
+
     if (isObject(object)) {
       if (object.properties.has(key)) return object.properties.get(key)!;
       throw new RuntimeError(
@@ -670,6 +684,52 @@ export class Interpreter {
     };
     bound.closure.define("this", instance);
     return bound;
+  }
+
+  /** Returns a bound native method for an array, or null if unknown. */
+  private arrayMethod(array: Extract<SValue, { type: "array" }>, key: string): SNativeFunction | null {
+    const items = array.items;
+    switch (key) {
+      case "push":
+        return makeNativeFunction("push", 1, (args) => {
+          items.push(args[0]);
+          return makeNull();
+        });
+      case "pop":
+        return makeNativeFunction("pop", 0, () => items.pop() ?? makeNull());
+      case "map": {
+        return makeNativeFunction("map", 1, (args) => {
+          const fn = args[0];
+          if (fn.type !== "native") {
+            throw new RuntimeError("map expects a function.", 0, 0);
+          }
+          return makeArray(items.map((item) => fn.call([item])));
+        });
+      }
+      case "filter": {
+        return makeNativeFunction("filter", 1, (args) => {
+          const fn = args[0];
+          if (fn.type !== "native") {
+            throw new RuntimeError("filter expects a function.", 0, 0);
+          }
+          return makeArray(items.filter((item) => isTruthy(fn.call([item]))));
+        });
+      }
+      case "reduce": {
+        return makeNativeFunction("reduce", 2, (args) => {
+          const fn = args[0];
+          if (fn.type !== "native") {
+            throw new RuntimeError("reduce expects a function.", 0, 0);
+          }
+          let accumulator = args[1];
+          for (const item of items) {
+            accumulator = fn.call([accumulator, item]);
+          }
+          return accumulator;
+        });
+      }
+    }
+    return null;
   }
 
   private stripQuotes(moduleName: string): string {

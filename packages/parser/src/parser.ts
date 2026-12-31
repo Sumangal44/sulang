@@ -137,6 +137,7 @@ export class Parser {
     this.consume("{", "Expect '{' before class body.");
     const methods: ClassMethod[] = [];
     while (!this.check("}") && !this.isAtEnd()) {
+      this.consume("FUN", "Expect 'fun' before method name.");
       const methodName = this.consume("IDENTIFIER", "Expect method name.");
       this.consume("(", "Expect '(' after method name.");
       const params: Token[] = [];
@@ -214,9 +215,8 @@ export class Parser {
   }
 
   private ifStatement(): IfStatement {
-    this.consume("(", "Expect '(' after 'if'.");
+    // if condition { ... } else { ... }  (no parentheses)
     const condition = this.expression();
-    this.consume(")", "Expect ')' after if condition.");
     const thenBranch = this.statement();
     let elseBranch: Statement | null = null;
     if (this.match("ELSE")) {
@@ -232,9 +232,8 @@ export class Parser {
   }
 
   private whileStatement(): WhileStatement {
-    this.consume("(", "Expect '(' after 'while'.");
+    // while condition { ... }  (no parentheses)
     const condition = this.expression();
-    this.consume(")", "Expect ')' after while condition.");
     const body = this.statement();
     return {
       kind: "While",
