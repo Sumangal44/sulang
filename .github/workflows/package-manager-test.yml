@@ -54,7 +54,7 @@ jobs:
               fs.writeFileSync(p, txt);
             }
           '
-      - run: npm install --no-package-lock
+      - run: npm install --no-package-lock --legacy-peer-deps
       - run: npm run build
       - run: npm run test
 
@@ -81,13 +81,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       COREPACK_ENABLE_STRICT: "0"
-      YARN_NODE_LINKER: node-modules
-      YARN_NPM_MINIMAL_AGE_GATE: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: printf 'nodeLinker: node-modules\nnpmMinimalAgeGate: 0\n' > .yarnrc.yml
       - run: node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.packageManager;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
       - run: corepack enable
       - run: corepack prepare yarn@stable --activate
