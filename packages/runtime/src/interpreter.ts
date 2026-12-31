@@ -578,9 +578,13 @@ export class Interpreter {
     }
 
     if (isArray(object)) {
-      // Array member access: .length or bound methods (.push, .pop, ...).
+      // Array member access: .length, indexed access arr[i], or bound methods.
       if (key === "length") {
         return makeNumber(object.items.length);
+      }
+      const index = Number(key);
+      if (Number.isInteger(index) && index >= 0 && index < object.items.length) {
+        return object.items[index];
       }
       const method = this.arrayMethod(object, key);
       if (method) return method;
@@ -689,6 +693,16 @@ export class Interpreter {
   /** Returns a bound native method for an array, or null if unknown. */
   private arrayMethod(array: Extract<SValue, { type: "array" }>, key: string): SNativeFunction | null {
     const items = array.items;
+    const callFunc = (func: SValue, item: SValue): SValue => {
+      if (func.type === "native") {
+        return func.call([item]);
+      }
+      if (func.type === "function") {
+        return this.callUserFunction(func, [item], { line: 0, column: 0 });
+      }
+      throw new RuntimeError("Expected a function.", 0, 0);
+    };
+
     switch (key) {
       case "push":
         return makeNativeFunction("push", 1, (args) => {
@@ -700,30 +714,30 @@ export class Interpreter {
       case "map": {
         return makeNativeFunction("map", 1, (args) => {
           const fn = args[0];
-          if (fn.type !== "native") {
-            throw new RuntimeError("map expects a function.", 0, 0);
-          }
-          return makeArray(items.map((item) => fn.call([item])));
+          return makeArray(items.map((item) => callFunc(fn, item)));
         });
       }
       case "filter": {
         return makeNativeFunction("filter", 1, (args) => {
           const fn = args[0];
-          if (fn.type !== "native") {
-            throw new RuntimeError("filter expects a function.", 0, 0);
-          }
-          return makeArray(items.filter((item) => isTruthy(fn.call([item]))));
+          return makeArray(items.filter((item) => isTruthy(callFunc(fn, item))));
         });
       }
       case "reduce": {
         return makeNativeFunction("reduce", 2, (args) => {
           const fn = args[0];
-          if (fn.type !== "native") {
-            throw new RuntimeError("reduce expects a function.", 0, 0);
-          }
           let accumulator = args[1];
           for (const item of items) {
-            accumulator = fn.call([accumulator, item]);
+            if (fn.type === "native") {
+              accumulator = fn.call([accumulator, item]);
+            } else if (fn.type === "function") {
+              accumulator = this.callUserFunction(fn, [accumulator, item], {
+                line: 0,
+                column: 0
+              });
+            } else {
+              throw new RuntimeError("Expected a function.", 0, 0);
+            }
           }
           return accumulator;
         });

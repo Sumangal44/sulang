@@ -580,6 +580,7 @@ export class Parser {
         } while (this.match(","));
       }
       this.consume(")", "Expect ')' after parameters.");
+      this.consume("{", "Expect '{' before lambda body.");
       const body = this.blockStatement();
       return {
         kind: "Function",
