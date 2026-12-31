@@ -61,6 +61,8 @@ export class Parser {
     while (!this.isAtEnd()) {
       const stmt = this.declaration();
       if (stmt) statements.push(stmt);
+      // Tolerate stray semicolons between statements.
+      this.match(";");
     }
     return { statements, errors: this.errors };
   }
