@@ -1,5 +1,5 @@
 ---
-import { BadgeCheck, ExternalLink, Code } from "lucide-astro";
+import { BadgeCheck, ExternalLink } from "lucide-astro";
 
 /**
  * Magic UI–inspired Tweet / Release Note Card styled with shadcn/ui tokens.
@@ -33,9 +33,7 @@ const {
   >
     <div class="relative z-10 flex items-start justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-su-500 to-sky-500 text-white shadow-sm">
-          <Code class="w-4 h-4" />
-        </span>
+        <img src="/logo.svg" alt="SuLang logo" width="36" height="36" class="h-9 w-9 shrink-0 rounded-full shadow-sm" />
         <div class="min-w-0">
           <div class="flex items-center gap-1">
             <span class="text-sm font-semibold text-white truncate">{author}</span>

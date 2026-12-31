@@ -3,69 +3,81 @@
 @tailwind utilities;
 
 @layer base {
-  /* shadcn/ui semantic design tokens (Light / Auto-Light) */
+  /* JugaadLang-inspired Light Theme (Cool-neutral surfaces + Saffron/Green/Gold accents) */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --background: 240 33% 97%;
+    --foreground: 240 33% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 240 33% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 173 80% 40%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 173 80% 40%;
-    --radius: 0.75rem;
+    --popover-foreground: 240 33% 11%;
+    --primary: 30 100% 60%;
+    --primary-foreground: 220 18% 7%;
+    --secondary: 240 16% 93%;
+    --secondary-foreground: 240 33% 11%;
+    --muted: 240 16% 93%;
+    --muted-foreground: 240 16% 40%;
+    --accent: 30 100% 60%;
+    --accent-foreground: 220 18% 7%;
+    --destructive: 0 65% 46%;
+    --border: 240 10% 88%;
+    --input: 240 10% 88%;
+    --ring: 30 100% 60%;
+    --radius: 0.9rem;
 
-    --su-bg: #fafafa;
+    --su-bg: #f5f5fa;
     --su-surface: #ffffff;
-    --su-surface-alt: #f4f4f5;
-    --su-border: #e4e4e7;
-    --su-text: #09090b;
-    --su-text-muted: #52525b;
-    --su-glow: rgba(20, 184, 166, 0.14);
-    --su-grid: rgba(9, 9, 11, 0.045);
-    --su-glass: rgba(255, 255, 255, 0.82);
+    --su-surface-alt: #ebebef;
+    --su-border: rgba(0, 0, 0, 0.08);
+    --su-text: #121224;
+    --su-text-secondary: #555577;
+    --su-text-muted: #8888aa;
+    --su-accent: #ff9933;
+    --su-accent-deep: #ff6600;
+    --su-green: #138808;
+    --su-gold: #ffd700;
+    --su-glow: rgba(255, 153, 51, 0.15);
+    --su-glow-green: rgba(46, 204, 113, 0.18);
+    --su-grid: rgba(18, 18, 36, 0.045);
+    --su-glass: rgba(245, 245, 250, 0.85);
   }
 
-  /* shadcn/ui semantic design tokens (Dark / Auto-Dark) */
+  /* JugaadLang-inspired Dark Theme (Deep charcoal-slate + Saffron/Green/Gold accents) */
   html.dark {
-    --background: 222 47% 5%;
-    --foreground: 210 40% 98%;
-    --card: 222 44% 7.5%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 44% 7.5%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 173 80% 40%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 14%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 14%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 14%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --border: 217 30% 16%;
-    --input: 217 30% 16%;
-    --ring: 173 80% 40%;
+    --background: 220 18% 7%;
+    --foreground: 0 0% 96%;
+    --card: 216 17% 11%;
+    --card-foreground: 0 0% 96%;
+    --popover: 216 17% 11%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 30 100% 60%;
+    --primary-foreground: 220 18% 7%;
+    --secondary: 216 18% 16%;
+    --secondary-foreground: 0 0% 96%;
+    --muted: 216 18% 16%;
+    --muted-foreground: 212 9% 80%;
+    --accent: 30 100% 60%;
+    --accent-foreground: 220 18% 7%;
+    --destructive: 0 100% 71%;
+    --border: 210 10% 23%;
+    --input: 210 10% 23%;
+    --ring: 30 100% 60%;
 
-    --su-bg: #070b14;
-    --su-surface: #0b1120;
-    --su-surface-alt: #131d33;
-    --su-border: rgba(148, 163, 184, 0.16);
-    --su-text: #f8fafc;
-    --su-text-muted: #94a3b8;
-    --su-glow: rgba(20, 184, 166, 0.22);
-    --su-grid: rgba(148, 163, 184, 0.055);
-    --su-glass: rgba(11, 17, 32, 0.78);
+    --su-bg: #0f1115;
+    --su-surface: #181c22;
+    --su-surface-alt: #222831;
+    --su-border: #343a40;
+    --su-text: #f5f5f5;
+    --su-text-secondary: #c9cdd2;
+    --su-text-muted: #8888aa;
+    --su-accent: #ff9933;
+    --su-accent-deep: #ff6600;
+    --su-green: #2ecc71;
+    --su-gold: #ffd700;
+    --su-glow: rgba(255, 153, 51, 0.15);
+    --su-glow-green: rgba(46, 204, 113, 0.2);
+    --su-grid: rgba(255, 255, 255, 0.04);
+    --su-glass: rgba(15, 17, 21, 0.85);
   }
 
   html {
@@ -81,7 +93,7 @@
     background-color: var(--su-bg);
     color: var(--su-text);
     overflow-x: clip;
-    @apply antialiased transition-colors duration-300;
+    @apply font-sans antialiased transition-colors duration-300;
   }
 
   h1, h2, h3, h4 {
@@ -104,43 +116,78 @@
   z-index: 9999;
 }
 
-/* Light-mode surface adjustments so dark-first utility classes stay razor sharp */
-html.light .bg-slate-950 { background-color: #f4f4f5; }
-html.light .bg-slate-950\/80 { background-color: rgba(244, 244, 245, 0.88); }
+/* Dark-mode surface overrides mapped to JugaadLang charcoal palette */
+html.dark .bg-slate-950 { background-color: #12151a; }
+html.dark .bg-slate-950\/80 { background-color: rgba(24, 28, 34, 0.88); }
+html.dark .bg-slate-900 { background-color: #181c22; }
+html.dark .bg-slate-900\/95 { background-color: rgba(24, 28, 34, 0.96); }
+html.dark .bg-slate-900\/80 { background-color: rgba(24, 28, 34, 0.88); }
+html.dark .bg-slate-900\/70 { background-color: rgba(24, 28, 34, 0.82); }
+html.dark .bg-slate-900\/60 { background-color: rgba(34, 40, 49, 0.72); }
+html.dark .bg-slate-800 { background-color: #222831; }
+html.dark .bg-slate-800\/60 { background-color: rgba(34, 40, 49, 0.72); }
+html.dark .bg-slate-800\/80 { background-color: rgba(34, 40, 49, 0.88); }
+html.dark .border-slate-800 { border-color: #343a40; }
+html.dark .border-slate-800\/80 { border-color: rgba(255, 255, 255, 0.08); }
+html.dark .border-slate-800\/60 { border-color: rgba(255, 255, 255, 0.06); }
+html.dark .border-slate-700 { border-color: #3e454d; }
+html.dark .border-slate-700\/80 { border-color: rgba(255, 255, 255, 0.12); }
+html.dark .text-white { color: #f5f5f5; }
+html.dark .text-slate-100 { color: #f5f5f5; }
+html.dark .text-slate-200 { color: #e2e5e9; }
+html.dark .text-slate-300 { color: #c9cdd2; }
+html.dark .text-slate-400 { color: #a7acb5; }
+html.dark .text-slate-500 { color: #8888aa; }
+html.dark .text-emerald-400 { color: #2ecc71; }
+
+/* Light-mode surface overrides mapped to JugaadLang cool-white palette */
+html.light .bg-slate-950 { background-color: #ebebef; }
+html.light .bg-slate-950\/80 { background-color: rgba(255, 255, 255, 0.9); }
 html.light .bg-slate-900 { background-color: #ffffff; }
-html.light .bg-slate-900\/95 { background-color: rgba(255, 255, 255, 0.94); }
-html.light .bg-slate-900\/80 { background-color: rgba(255, 255, 255, 0.88); }
-html.light .bg-slate-900\/70 { background-color: rgba(244, 244, 245, 0.88); }
-html.light .bg-slate-900\/60 { background-color: rgba(244, 244, 245, 0.82); }
-html.light .bg-slate-800 { background-color: #e4e4e7; }
-html.light .bg-slate-800\/60 { background-color: rgba(228, 228, 231, 0.72); }
-html.light .border-slate-800 { border-color: #e4e4e7; }
-html.light .border-slate-800\/80 { border-color: rgba(228, 228, 231, 0.95); }
-html.light .border-slate-700 { border-color: #d4d4d8; }
-html.light .text-white { color: #09090b; }
-html.light .text-slate-100 { color: #09090b; }
-html.light .text-slate-200 { color: #18181b; }
-html.light .text-slate-300 { color: #3f3f46; }
-html.light .text-slate-400 { color: #52525b; }
-html.light .text-slate-500 { color: #71717a; }
-html.light .text-su-400 { color: #0f766e; }
-html.light .text-emerald-400 { color: #059669; }
+html.light .bg-slate-900\/95 { background-color: rgba(245, 245, 250, 0.96); }
+html.light .bg-slate-900\/80 { background-color: rgba(255, 255, 255, 0.9); }
+html.light .bg-slate-900\/70 { background-color: rgba(245, 245, 250, 0.9); }
+html.light .bg-slate-900\/60 { background-color: rgba(235, 235, 239, 0.78); }
+html.light .bg-slate-800 { background-color: #ebebef; }
+html.light .bg-slate-800\/60 { background-color: rgba(235, 235, 239, 0.8); }
+html.light .bg-slate-800\/80 { background-color: rgba(235, 235, 239, 0.9); }
+html.light .border-slate-800 { border-color: rgba(0, 0, 0, 0.08); }
+html.light .border-slate-800\/80 { border-color: rgba(0, 0, 0, 0.08); }
+html.light .border-slate-800\/60 { border-color: rgba(0, 0, 0, 0.06); }
+html.light .border-slate-700 { border-color: rgba(0, 0, 0, 0.14); }
+html.light .border-slate-700\/80 { border-color: rgba(0, 0, 0, 0.12); }
+html.light .text-white { color: #121224; }
+html.light .text-slate-100 { color: #121224; }
+html.light .text-slate-200 { color: #22223b; }
+html.light .text-slate-300 { color: #444466; }
+html.light .text-slate-400 { color: #555577; }
+html.light .text-slate-500 { color: #8888aa; }
+html.light .text-su-400 { color: #e65100; }
+html.light .text-emerald-400 { color: #138808; }
 html.light .bg-su-500.text-white,
 html.light .bg-su-500 .text-white,
-html.light .btn-primary { color: #ffffff; }
-html.light .bg-red-950\/30 { background-color: rgba(254, 226, 226, 0.65); }
-html.light .text-red-300 { color: #b91c1c; }
-html.light .text-red-400 { color: #dc2626; }
+html.light .btn-primary { color: #0f1115; }
+html.light .bg-red-950\/30 { background-color: rgba(192, 57, 43, 0.1); }
+html.light .text-red-300 { color: #c0392b; }
+html.light .text-red-400 { color: #c0392b; }
 html.light .border-red-900\/60,
-html.light .border-red-900\/40 { border-color: rgba(220, 38, 38, 0.35); }
-html.light .hover\:bg-slate-800:hover { background-color: #e4e4e7; }
-html.light .hover\:text-white:hover { color: #09090b; }
+html.light .border-red-900\/40 { border-color: rgba(192, 57, 43, 0.3); }
+html.light .hover\:bg-slate-800:hover { background-color: #ebebef; }
+html.light .hover\:text-white:hover { color: #121224; }
+
+/* Tricolor divider strip matching JugaadLang's signature aesthetic */
+.su-flag-divider {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #ff9933 0%, #ffd700 30%, #ffffff 50%, #2ecc71 75%, #138808 100%);
+  opacity: 0.45;
+}
 
 /* shadcn/ui card utility */
 .ui-card {
   background-color: hsl(var(--card));
   color: hsl(var(--card-foreground));
-  border: 1px solid hsl(var(--border));
+  border: 1px solid var(--su-border);
   border-radius: var(--radius);
 }
 
@@ -149,27 +196,34 @@ html.light .hover\:text-white:hover { color: #09090b; }
   align-items: center;
   gap: 0.375rem;
   border-radius: 9999px;
-  border: 1px solid hsl(var(--border));
-  background-color: hsl(var(--secondary));
-  color: hsl(var(--secondary-foreground));
+  border: 1px solid rgba(255, 153, 51, 0.3);
+  background-color: rgba(255, 153, 51, 0.12);
+  color: #ff9933;
   padding: 0.25rem 0.75rem;
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
-/* Background grid texture */
+html.light .ui-badge {
+  color: #e65100;
+}
+
+/* Background grid texture with warm ambient glows */
 .su-grid-bg {
   background-image:
+    radial-gradient(circle at 18% 22%, rgba(255, 153, 51, 0.08), transparent 42%),
+    radial-gradient(circle at 82% 28%, rgba(46, 204, 113, 0.06), transparent 40%),
+    radial-gradient(circle at 55% 88%, rgba(79, 195, 247, 0.05), transparent 38%),
     linear-gradient(to right, var(--su-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--su-grid) 1px, transparent 1px);
-  background-size: 44px 44px;
+  background-size: auto, auto, auto, 44px 44px, 44px 44px;
 }
 
 /* Glass surface */
 .su-glass {
   background-color: var(--su-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 /* Keyframes */
@@ -207,18 +261,19 @@ html.light .hover\:text-white:hover { color: #09090b; }
   animation: su-float-slow 14s ease-in-out infinite;
 }
 
+/* Signature Saffron -> Gold -> Deep Orange gradient text */
 .su-gradient-text {
-  background: linear-gradient(120deg, #2dd4bf, #38bdf8, #a78bfa, #2dd4bf);
-  background-size: 260% 260%;
+  background: linear-gradient(135deg, #ff9933 0%, #ffd700 42%, #ff6600 84%, #ff9933 100%);
+  background-size: 240% 240%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: su-shimmer 9s ease infinite;
+  animation: su-shimmer 8s ease infinite;
 }
 
 html.light .su-gradient-text {
-  background: linear-gradient(120deg, #0d9488, #0284c7, #7c3aed, #0d9488);
-  background-size: 260% 260%;
+  background: linear-gradient(135deg, #ff6600 0%, #ff9933 45%, #d97706 85%, #ff6600 100%);
+  background-size: 240% 240%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -236,11 +291,11 @@ html.light .su-gradient-text {
   height: 1em;
   vertical-align: -0.15em;
   margin-left: 2px;
-  background-color: #2dd4bf;
+  background-color: #ff9933;
   animation: su-term-caret 1s step-end infinite;
 }
 
-/* 3D interactive tilt stage & card sheen */
+/* 3D interactive tilt stage & warm saffron sheen */
 .su-tilt-stage {
   perspective: 1200px;
 }
@@ -248,7 +303,7 @@ html.light .su-gradient-text {
 .su-tilt-card {
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 220ms ease;
   will-change: transform;
 }
 
@@ -262,7 +317,7 @@ html.light .su-gradient-text {
   transition: opacity 220ms ease;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(45, 212, 191, 0.14),
+    rgba(255, 153, 51, 0.16),
     transparent 60%
   );
   z-index: 1;
@@ -291,43 +346,60 @@ html.light .su-gradient-text {
 
 @layer components {
   .code-window {
-    @apply bg-slate-950 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden;
+    background-color: var(--su-surface);
+    border: 1px solid var(--su-border);
+    box-shadow: 0 0 40px rgba(255, 153, 51, 0.14), 0 12px 32px rgba(0, 0, 0, 0.16);
+    @apply rounded-2xl overflow-hidden;
+  }
+  html.light .code-window {
+    background-color: #ffffff;
+    box-shadow: 0 0 36px rgba(255, 153, 51, 0.12), 0 8px 32px rgba(13, 13, 26, 0.06);
   }
   .code-window-header {
-    @apply flex items-center gap-2 px-4 py-3 bg-slate-900/95 border-b border-slate-800;
+    background-color: rgba(0, 0, 0, 0.25);
+    border-bottom: 1px solid rgba(255, 153, 51, 0.15);
+    @apply flex items-center gap-2 px-4 py-3;
+  }
+  html.light .code-window-header {
+    background-color: rgba(0, 0, 0, 0.03);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   }
   .dot {
-    @apply w-3 h-3 rounded-full border border-slate-700/60;
+    @apply w-3 h-3 rounded-full;
   }
-  .dot.red { @apply bg-rose-500; }
-  .dot.yellow { @apply bg-amber-400; }
-  .dot.green { @apply bg-emerald-400; }
+  .dot.red { background-color: #ff5f57; }
+  .dot.yellow { background-color: #febc2e; }
+  .dot.green { background-color: #28c840; }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-su-500 hover:bg-su-400 text-white font-semibold shadow-lg shadow-su-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0;
+    background: linear-gradient(135deg, #ff9933, #ff6600);
+    color: #0f1115;
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full font-semibold shadow-lg shadow-orange-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-slate-700 hover:border-su-500 text-slate-200 hover:text-white font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0;
+    border: 1px solid rgba(255, 153, 51, 0.6);
+    color: var(--su-text);
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full font-semibold transition-all duration-200 hover:bg-orange-500/10 hover:-translate-y-0.5 active:translate-y-0;
   }
 }
 
-/* Token classes emitted by @su-lang/playground's lexer-based highlighter. */
-.su-tok-keyword { color: #c084fc; font-weight: 500; }
-.su-tok-builtin { color: #2dd4bf; }
-.su-tok-literal { color: #fb923c; }
-.su-tok-number { color: #fbbf24; }
-.su-tok-string { color: #4ade80; }
-.su-tok-comment { color: #64748b; font-style: italic; }
-.su-tok-ident { color: #e2e8f0; }
-.su-tok-punct { color: #94a3b8; }
+/* Syntax highlight tokens matching JugaadLang's exact palette */
+.su-tok-keyword { color: #ff9933; font-weight: 600; }
+.su-tok-builtin { color: #9b59b6; font-weight: 500; }
+.su-tok-literal { color: #ff6b6b; }
+.su-tok-number { color: #4fc3f7; }
+.su-tok-string { color: #2ecc71; }
+.su-tok-comment { color: #7f8c8d; font-style: italic; }
+.su-tok-ident { color: #f5f5f5; }
+.su-tok-punct { color: #ff6b6b; }
 
-html.light .su-tok-keyword { color: #7e22ce; }
-html.light .su-tok-builtin { color: #0f766e; }
-html.light .su-tok-literal { color: #c2410c; }
-html.light .su-tok-number { color: #b45309; }
-html.light .su-tok-string { color: #15803d; }
-html.light .su-tok-comment { color: #64748b; }
-html.light .su-tok-ident { color: #09090b; }
-html.light .su-tok-punct { color: #52525b; }
+html.light .su-tok-keyword { color: #e65100; }
+html.light .su-tok-builtin { color: #8e44ad; }
+html.light .su-tok-literal { color: #c0392b; }
+html.light .su-tok-number { color: #006699; }
+html.light .su-tok-string { color: #138808; }
+html.light .su-tok-comment { color: #7f8c8d; }
+html.light .su-tok-ident { color: #121224; }
+html.light .su-tok-punct { color: #c0392b; }
 
 @media (prefers-reduced-motion: reduce) {
   .su-animate-float,

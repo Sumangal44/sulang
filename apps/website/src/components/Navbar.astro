@@ -1,5 +1,5 @@
 ---
-import { Menu, X, Code, Github } from "lucide-astro";
+import { Menu, X, Github } from "lucide-astro";
 import AnimatedThemeToggler from "./ui/AnimatedThemeToggler.astro";
 
 interface Props {
@@ -33,10 +33,8 @@ const isActive = (href: string) =>
         href="/"
         class="flex items-center gap-2.5 text-white hover:text-su-400 transition shrink-0"
       >
-        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-su-500 to-sky-500 text-white shadow-md shadow-su-500/25">
-          <Code class="w-4 h-4" />
-        </span>
-        <span class="text-lg font-bold tracking-tight">{title}</span>
+        <img src="/logo.svg" alt="SuLang logo" width="32" height="32" class="w-8 h-8 rounded-lg shadow-md shadow-orange-500/20" />
+        <span class="text-lg font-bold tracking-tight su-gradient-text">{title}</span>
       </a>
 
       <div class="hidden lg:flex items-center gap-1 text-sm font-medium">
@@ -69,7 +67,7 @@ const isActive = (href: string) =>
         </a>
         <a
           href="/playground"
-          class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-lg bg-su-500 hover:bg-su-400 text-white text-xs font-semibold shadow-sm shadow-su-500/25 transition"
+          class="hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-full bg-gradient-to-br from-[#FF9933] to-[#FF6600] text-[#0F1115] hover:brightness-110 text-xs font-semibold shadow-sm shadow-orange-500/25 transition"
         >
           Run Code
         </a>
@@ -116,7 +114,7 @@ const isActive = (href: string) =>
         </a>
         <a
           href="/playground"
-          class="flex-1 text-center px-3 py-2 rounded-lg bg-su-500 text-white text-xs font-semibold"
+          class="flex-1 text-center px-3 py-2 rounded-full bg-gradient-to-br from-[#FF9933] to-[#FF6600] text-[#0F1115] text-xs font-semibold"
         >
           Run Code
         </a>

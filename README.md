@@ -240,6 +240,7 @@ The interpreter never uses `eval()` or `new Function()`; every language construc
 | `@su-lang/core` | Full language pipeline and re-exports |
 | `@su-lang/cli` | CLI and REPL (`su`) |
 | `@su-lang/playground` | Browser playground runner, lexer-based highlighter, examples, snippet sharing |
+| `sulang-vscode` | Official VS Code extension (`.su` syntax, icons, diagnostics, snippets, runner) |
 
 ## Package managers
 

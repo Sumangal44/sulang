@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <defs>
+    <linearGradient id="og-bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F1115"/>
+      <stop offset="100%" stop-color="#181C22"/>
+    </linearGradient>
+    <linearGradient id="og-saffron" x1="0" y1="0" x2="500" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD700"/>
+      <stop offset="45%" stop-color="#FF9933"/>
+      <stop offset="100%" stop-color="#FF6600"/>
+    </linearGradient>
+    <radialGradient id="og-glow-a" cx="18%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#FF9933" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FF9933" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="og-glow-b" cx="85%" cy="78%" r="45%">
+      <stop offset="0%" stop-color="#2ECC71" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#2ECC71" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="og-bar" x1="0" y1="0" x2="1200" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9933"/>
+      <stop offset="35%" stop-color="#FFD700"/>
+      <stop offset="50%" stop-color="#FFFFFF"/>
+      <stop offset="75%" stop-color="#2ECC71"/>
+      <stop offset="100%" stop-color="#138808"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#og-bg)"/>
+  <rect width="1200" height="630" fill="url(#og-glow-a)"/>
+  <rect width="1200" height="630" fill="url(#og-glow-b)"/>
+  <rect x="0" y="622" width="1200" height="8" fill="url(#og-bar)"/>
+
+  <!-- Logo badge -->
+  <g transform="translate(88, 128)">
+    <rect width="116" height="116" rx="26" fill="#141820" stroke="#FF9933" stroke-opacity="0.55" stroke-width="2.5"/>
+    <path
+      d="M76 36C76 29.5 69 25 57.5 25C45.5 25 38 31 38 39.5C38 48.5 45.5 52.5 58 55.5C70.5 58.5 79 62.5 79 74C79 84.5 70 91 56.5 91C44.5 91 36.5 85.5 36 77"
+      stroke="url(#og-saffron)"
+      stroke-width="13"
+      stroke-linecap="round"
+    />
+    <circle cx="84" cy="27" r="6.5" fill="#2ECC71"/>
+  </g>
+
+  <!-- Title & subtitle -->
+  <text x="88" y="330" font-family="Outfit, system-ui, sans-serif" font-size="78" font-weight="800" fill="#F5F5F5">SuLang</text>
+  <text x="88" y="395" font-family="Outfit, system-ui, sans-serif" font-size="34" font-weight="600" fill="url(#og-saffron)">Programming without limits.</text>
+  <text x="88" y="456" font-family="Outfit, system-ui, sans-serif" font-size="24" fill="#C9CDD2">Modern · Simple · Extensible · TypeScript Engine · Zero eval()</text>
+
+  <!-- Pills -->
+  <g transform="translate(88, 502)">
+    <rect width="110" height="40" rx="20" fill="#FF9933" fill-opacity="0.16" stroke="#FF9933" stroke-opacity="0.45"/>
+    <text x="55" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600" fill="#FF9933">.su</text>
+
+    <rect x="128" width="110" height="40" rx="20" fill="#2ECC71" fill-opacity="0.14" stroke="#2ECC71" stroke-opacity="0.4"/>
+    <text x="183" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600" fill="#2ECC71">su CLI</text>
+
+    <rect x="256" width="160" height="40" rx="20" fill="#4FC3F7" fill-opacity="0.12" stroke="#4FC3F7" stroke-opacity="0.35"/>
+    <text x="336" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600" fill="#4FC3F7">VS Code</text>
+  </g>
+
+  <!-- Right-side code preview card -->
+  <g transform="translate(700, 148)">
+    <rect width="416" height="330" rx="22" fill="#181C22" stroke="#FF9933" stroke-opacity="0.3" stroke-width="2"/>
+    <rect width="416" height="44" rx="22" fill="#101318"/>
+    <rect y="22" width="416" height="22" fill="#101318"/>
+    <circle cx="28" cy="22" r="6.5" fill="#FF5F57"/>
+    <circle cx="50" cy="22" r="6.5" fill="#FEBC2E"/>
+    <circle cx="72" cy="22" r="6.5" fill="#28C840"/>
+    <text x="392" y="27" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="14" fill="#8888AA">hello.su</text>
+
+    <text x="28" y="92" font-family="JetBrains Mono, monospace" font-size="18" fill="#FF9933">fun</text>
+    <text x="72" y="92" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5"> greet(name) {</text>
+    <text x="48" y="128" font-family="JetBrains Mono, monospace" font-size="18" fill="#FF9933">return</text>
+    <text x="126" y="128" font-family="JetBrains Mono, monospace" font-size="18" fill="#2ECC71">"Hello "</text>
+    <text x="226" y="128" font-family="JetBrains Mono, monospace" font-size="18" fill="#FF6B6B">+</text>
+    <text x="248" y="128" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5">name</text>
+    <text x="28" y="164" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5">}</text>
+
+    <text x="28" y="218" font-family="JetBrains Mono, monospace" font-size="18" fill="#FF9933">try</text>
+    <text x="72" y="218" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5">{</text>
+    <text x="48" y="254" font-family="JetBrains Mono, monospace" font-size="18" fill="#9B59B6">println</text>
+    <text x="128" y="254" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5">(greet(</text>
+    <text x="206" y="254" font-family="JetBrains Mono, monospace" font-size="18" fill="#2ECC71">"SuLang"</text>
+    <text x="296" y="254" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5">))</text>
+    <text x="28" y="290" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5">}</text>
+    <text x="50" y="290" font-family="JetBrains Mono, monospace" font-size="18" fill="#FF9933">catch</text>
+    <text x="118" y="290" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5">err {</text>
+    <text x="182" y="290" font-family="JetBrains Mono, monospace" font-size="18" fill="#9B59B6">print</text>
+    <text x="238" y="290" font-family="JetBrains Mono, monospace" font-size="18" fill="#F5F5F5">(err.message) }</text>
+  </g>
+</svg>

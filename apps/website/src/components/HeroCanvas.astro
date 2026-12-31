@@ -102,9 +102,9 @@
         pointer.x += (pointer.tx - pointer.x) * 0.05;
         pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-        // 2D constellation mesh
-        const nodeColor = isLight ? "rgba(13, 148, 136, 0.35)" : "rgba(45, 212, 191, 0.42)";
-        const lineRgb = isLight ? "15, 118, 110" : "45, 212, 191";
+        // 2D constellation mesh (Saffron / Gold / Green)
+        const nodeColor = isLight ? "rgba(230, 81, 0, 0.3)" : "rgba(255, 153, 51, 0.44)";
+        const lineRgb = isLight ? "230, 81, 0" : "255, 153, 51";
         const maxDist = width < 640 ? 95 : 135;
 
         for (let i = 0; i < particles.length; i++) {
@@ -158,8 +158,8 @@
           const pb = projCube[b];
           const depth = 1 - Math.max(-1, Math.min(1, (pa.z + pb.z) * 0.35)) * 0.45;
           ctx.strokeStyle = isLight
-            ? `rgba(13, 148, 136, ${(0.18 * depth).toFixed(3)})`
-            : `rgba(45, 212, 191, ${(0.24 * depth).toFixed(3)})`;
+            ? `rgba(230, 81, 0, ${(0.18 * depth).toFixed(3)})`
+            : `rgba(255, 153, 51, ${(0.28 * depth).toFixed(3)})`;
           ctx.beginPath();
           ctx.moveTo(pa.x, pa.y);
           ctx.lineTo(pb.x, pb.y);
@@ -167,7 +167,7 @@
         }
 
         for (const v of projCube) {
-          ctx.fillStyle = isLight ? "rgba(13, 148, 136, 0.36)" : "rgba(56, 189, 248, 0.5)";
+          ctx.fillStyle = isLight ? "rgba(255, 102, 0, 0.4)" : "rgba(255, 215, 0, 0.55)";
           ctx.beginPath();
           ctx.arc(v.x, v.y, 2.4, 0, Math.PI * 2);
           ctx.fill();
@@ -177,7 +177,7 @@
         for (const [a, b] of innerEdges) {
           const pa = projInner[a];
           const pb = projInner[b];
-          ctx.strokeStyle = isLight ? "rgba(124, 58, 237, 0.16)" : "rgba(167, 139, 250, 0.25)";
+          ctx.strokeStyle = isLight ? "rgba(19, 136, 8, 0.22)" : "rgba(46, 204, 113, 0.32)";
           ctx.beginPath();
           ctx.moveTo(pa.x, pa.y);
           ctx.lineTo(pb.x, pb.y);

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "SuLang",
+  "scopeName": "source.su",
+  "fileTypes": ["su", "sulang"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#imports" },
+    { "include": "#declarations" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#builtins" },
+    { "include": "#stdlib-modules" },
+    { "include": "#operators" },
+    { "include": "#calls" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.su", "match": "//.*$" },
+        {
+          "name": "comment.block.su",
+          "begin": "/\\*",
+          "end": "\\*/",
+          "patterns": [{ "include": "#comments" }]
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.su",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.su", "match": "\\\\[ntr0\"\\\\]" }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.su",
+      "match": "\\b[0-9]+(\\.[0-9]+)?\\b"
+    },
+    "imports": {
+      "match": "\\b(import)\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+(from)\\b",
+      "captures": {
+        "1": { "name": "keyword.control.import.su" },
+        "2": { "name": "variable.other.module.su" },
+        "3": { "name": "keyword.control.from.su" }
+      }
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(fun)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.su" },
+            "2": { "name": "entity.name.function.su" }
+          }
+        },
+        {
+          "match": "\\b(class)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.class.su" },
+            "2": { "name": "entity.name.type.class.su" }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "name": "keyword.control.su",
+      "match": "\\b(if|else|for|in|while|break|continue|fun|return|class|this|let|const|try|catch|throw|import|from|and|or|not)\\b"
+    },
+    "constants": {
+      "name": "constant.language.su",
+      "match": "\\b(true|false|null)\\b"
+    },
+    "builtins": {
+      "name": "support.function.builtin.su",
+      "match": "\\b(print|println|input)\\b"
+    },
+    "stdlib-modules": {
+      "name": "support.type.module.su",
+      "match": "\"stdlib/(console|math|string|array|object|json|file|time)\""
+    },
+    "operators": {
+      "name": "keyword.operator.su",
+      "match": "(\\*\\*|\\+=|-=|\\*=|/=|==|!=|<=|>=|\\.\\.|[+\\-*/%=<>!])"
+    },
+    "calls": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "captures": {
+        "1": { "name": "entity.name.function.call.su" }
+      }
+    }
+  }
+}

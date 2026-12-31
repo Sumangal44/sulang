@@ -1,4 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#0f172a"/>
-  <path d="M8 8l8 8M24 8l-8 8" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+  <defs>
+    <linearGradient id="f-saffron" x1="6" y1="5" x2="26" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD700"/>
+      <stop offset="50%" stop-color="#FF9933"/>
+      <stop offset="100%" stop-color="#FF6600"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="#0F1115"/>
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.25" stroke="#FF9933" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path
+    d="M21 10.5C21 8.4 18.8 7 15.8 7C12.5 7 10.3 8.8 10.3 11.2C10.3 13.8 12.6 14.9 16 15.7C19.4 16.5 21.8 17.7 21.8 20.6C21.8 23.4 19.3 25 15.6 25C12.4 25 10.2 23.5 10 21.4"
+    stroke="url(#f-saffron)"
+    stroke-width="3.8"
+    stroke-linecap="round"
+  />
+  <circle cx="23.5" cy="7.8" r="2.2" fill="#2ECC71"/>
 </svg>

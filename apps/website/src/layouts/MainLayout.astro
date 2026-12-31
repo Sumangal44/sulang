@@ -28,6 +28,12 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl.href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title="SuLang Blog" href="/rss.xml" />
 
@@ -103,7 +109,7 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
           const active = btn.dataset.themeMode === pref;
           btn.setAttribute("aria-pressed", String(active));
           btn.classList.toggle("bg-su-500", active);
-          btn.classList.toggle("text-white", active);
+          btn.classList.toggle("text-[#0F1115]", active);
           btn.classList.toggle("shadow-sm", active);
           btn.classList.toggle("text-slate-400", !active);
         });

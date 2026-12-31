@@ -1,4 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#0f172a"/>
-  <path d="M8 8l8 8M24 8l-8 8" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="su-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A1F28"/>
+      <stop offset="100%" stop-color="#0F1115"/>
+    </linearGradient>
+    <linearGradient id="su-saffron" x1="26" y1="22" x2="104" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFD700"/>
+      <stop offset="45%" stop-color="#FF9933"/>
+      <stop offset="100%" stop-color="#FF6600"/>
+    </linearGradient>
+    <linearGradient id="su-border" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF9933" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#FFD700" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#2ECC71" stop-opacity="0.65"/>
+    </linearGradient>
+    <radialGradient id="su-glow" cx="50%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#FF9933" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#FF9933" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded squircle emblem -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#su-bg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#su-glow)"/>
+  <rect x="5" y="5" width="118" height="118" rx="27" stroke="url(#su-border)" stroke-width="2.5"/>
+
+  <!-- Subtle left/right code brackets -->
+  <path d="M29 44L18 64L29 84" stroke="#4FC3F7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+  <path d="M99 44L110 64L99 84" stroke="#2ECC71" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+
+  <!-- Stylized geometric S ribbon -->
+  <path
+    d="M84 40C84 32.5 76 28 63.5 28C50.5 28 42 34.5 42 44C42 54 50.5 58.5 64 61.5C77.5 64.5 87 69 87 81.5C87 93 77 100 62.5 100C49 100 40.5 94 40 85"
+    stroke="url(#su-saffron)"
+    stroke-width="14"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- India Green execution dot -->
+  <circle cx="90" cy="31" r="6.5" fill="#2ECC71"/>
+  <circle cx="90" cy="31" r="3" fill="#FFFFFF" opacity="0.45"/>
 </svg>

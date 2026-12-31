@@ -1,0 +1,177 @@
+{
+  "name": "sulang-vscode",
+  "displayName": "SuLang",
+  "description": "Language support, syntax highlighting, .su file icons, live diagnostics, completions, snippets, and runner for SuLang.",
+  "version": "0.1.0",
+  "publisher": "sulang",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sumangal44/sulang.git"
+  },
+  "homepage": "https://sulang.dev",
+  "bugs": {
+    "url": "https://github.com/Sumangal44/sulang/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Themes"
+  ],
+  "keywords": [
+    "sulang",
+    "su",
+    "language",
+    "syntax",
+    "icons",
+    "interpreter"
+  ],
+  "activationEvents": [
+    "onLanguage:su",
+    "onCommand:sulang.openRepl"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "su",
+        "aliases": [
+          "SuLang",
+          "su"
+        ],
+        "extensions": [
+          ".su",
+          ".sulang"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/su-file-light.svg",
+          "dark": "./icons/su-file-dark.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "su",
+        "scopeName": "source.su",
+        "path": "./syntaxes/su.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "su",
+        "path": "./snippets/su.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "sulang-icons",
+        "label": "SuLang File Icons",
+        "path": "./icons/sulang-icon-theme.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "sulang.runFile",
+        "title": "SuLang: Run Active File",
+        "icon": "$(play)"
+      },
+      {
+        "command": "sulang.checkFile",
+        "title": "SuLang: Check Syntax & Semantics"
+      },
+      {
+        "command": "sulang.showTokens",
+        "title": "SuLang: Show Token Stream"
+      },
+      {
+        "command": "sulang.showAst",
+        "title": "SuLang: Show AST"
+      },
+      {
+        "command": "sulang.openRepl",
+        "title": "SuLang: Open REPL Terminal"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "when": "editorLangId == su",
+          "command": "sulang.runFile",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "sulang.runFile",
+        "key": "ctrl+alt+n",
+        "mac": "cmd+alt+n",
+        "when": "editorLangId == su"
+      }
+    ],
+    "configuration": {
+      "title": "SuLang",
+      "properties": {
+        "sulang.cliPath": {
+          "type": "string",
+          "default": "su",
+          "description": "Path to the SuLang CLI executable used for the REPL terminal."
+        },
+        "sulang.allowFs": {
+          "type": "boolean",
+          "default": false,
+          "description": "Explicitly allow stdlib/file access scoped to the active script directory when running .su files."
+        },
+        "sulang.checkOnType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run live lexer, parser, and semantic diagnostics while typing."
+        },
+        "sulang.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run diagnostics whenever a .su file is saved."
+        },
+        "sulang.maxSteps": {
+          "type": "number",
+          "default": 100000,
+          "description": "Maximum execution steps when running scripts in the built-in extension output runner."
+        },
+        "sulang.maxCallDepth": {
+          "type": "number",
+          "default": 500,
+          "description": "Maximum call stack depth when running scripts in the built-in extension output runner."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@su-lang/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.3.0",
+    "typescript": "7.0.2"
+  },
+  "files": [
+    "dist",
+    "icons",
+    "images",
+    "snippets",
+    "syntaxes",
+    "language-configuration.json",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ]
+}

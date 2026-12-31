@@ -1,21 +1,47 @@
+/* SuLang VitePress Theme — matched to JugaadLang's Saffron / Green / Gold palette */
 :root {
-  --vp-c-brand: #14b8a6;
-  --vp-c-brand-light: #2dd4bf;
-  --vp-c-brand-dark: #0d9488;
+  --vp-c-brand-1: #e65100;
+  --vp-c-brand-2: #ff6600;
+  --vp-c-brand-3: #ff9933;
+  --vp-c-brand-soft: rgba(255, 153, 51, 0.14);
+
+  --vp-c-bg: #f5f5fa;
+  --vp-c-bg-alt: #ebebef;
+  --vp-c-bg-soft: #ffffff;
+  --vp-c-text-1: #121224;
+  --vp-c-text-2: #555577;
+  --vp-c-divider: rgba(0, 0, 0, 0.08);
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(135deg, #ff9933 0%, #ffd700 45%, #ff6600 90%);
+  --vp-home-hero-image-background-image: radial-gradient(circle, rgba(255, 153, 51, 0.25), rgba(46, 204, 113, 0.12), transparent 70%);
+  --vp-button-brand-bg: linear-gradient(135deg, #ff9933, #ff6600);
+  --vp-button-brand-text: #0f1115;
+  --vp-button-brand-hover-bg: #ff6600;
 }
 
 .dark {
-  --vp-home-hero-name-color: #14b8a6;
-  --vp-home-hero-name-background: -webkit-linear-gradient(315deg, #14b8a6 0%, #0d9488 100%);
-}
+  --vp-c-brand-1: #ff9933;
+  --vp-c-brand-2: #ffad57;
+  --vp-c-brand-3: #ff6600;
+  --vp-c-brand-soft: rgba(255, 153, 51, 0.16);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --vp-home-hero-name-color: #14b8a6;
-    --vp-home-hero-name-background: -webkit-linear-gradient(315deg, #14b8a6 0%, #0d9488 100%);
-  }
+  --vp-c-bg: #0f1115;
+  --vp-c-bg-alt: #181c22;
+  --vp-c-bg-soft: #181c22;
+  --vp-c-text-1: #f5f5f5;
+  --vp-c-text-2: #c9cdd2;
+  --vp-c-divider: #343a40;
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(135deg, #ff9933 0%, #ffd700 42%, #ff6600 88%);
 }
 
 .VPHome .image {
-  border-radius: 40px;
+  border-radius: 32px;
+}
+
+.VPFooter {
+  border-top: 2px solid transparent;
+  border-image: linear-gradient(90deg, #ff9933, #ffd700, #ffffff, #2ecc71, #138808) 1;
 }

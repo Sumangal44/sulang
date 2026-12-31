@@ -2,7 +2,8 @@
 import { cn } from "../../lib/utils";
 
 /**
- * shadcn/ui-styled Button primitive (renders <a> when `href` is provided).
+ * shadcn/ui-styled Button primitive styled with JugaadLang's saffron gradient
+ * primary pill and saffron-bordered secondary pill.
  */
 interface Props {
   variant?: "default" | "secondary" | "outline" | "ghost" | "destructive" | "link";
@@ -26,24 +27,24 @@ const {
 } = Astro.props;
 
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--su-bg)] disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9933] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--su-bg)] disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<string, string> = {
   default:
-    "bg-su-500 text-white hover:bg-su-400 shadow-sm shadow-su-500/25 hover:-translate-y-0.5 active:translate-y-0",
+    "bg-gradient-to-br from-[#FF9933] to-[#FF6600] text-[#0F1115] shadow-md shadow-orange-500/25 hover:brightness-110 hover:-translate-y-0.5 active:translate-y-0",
   secondary:
-    "bg-slate-800 text-slate-100 border border-slate-700/80 hover:bg-slate-700",
+    "bg-[#2ECC71]/15 text-[#2ECC71] border border-[#2ECC71]/35 hover:bg-[#2ECC71]/25",
   outline:
-    "border border-slate-700 bg-transparent text-slate-200 hover:bg-slate-800/60 hover:border-su-500/60 hover:text-white",
-  ghost: "bg-transparent text-slate-300 hover:bg-slate-800/60 hover:text-white",
+    "border border-[#FF9933]/60 bg-transparent text-slate-200 hover:bg-[#FF9933]/10 hover:text-[#FF9933]",
+  ghost: "bg-transparent text-slate-300 hover:bg-slate-800/60 hover:text-[#FF9933]",
   destructive: "bg-rose-600 text-white hover:bg-rose-500 shadow-sm",
-  link: "text-su-400 underline-offset-4 hover:underline p-0 h-auto"
+  link: "text-[#FF9933] underline-offset-4 hover:underline p-0 h-auto rounded-none"
 };
 
 const sizes: Record<string, string> = {
-  sm: "h-8 px-3 text-xs rounded-md",
-  default: "h-10 px-4 py-2",
-  lg: "h-11 px-6 text-sm sm:text-base rounded-xl font-semibold",
+  sm: "h-8 px-3.5 text-xs",
+  default: "h-10 px-5 py-2",
+  lg: "h-11 px-6 text-sm sm:text-base",
   icon: "h-9 w-9 p-0"
 };
 

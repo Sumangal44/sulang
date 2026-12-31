@@ -48,9 +48,9 @@ const badgeVariant = (status: TimelineItem["status"]) =>
             class:list={[
               "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-300",
               isDone &&
-                "border-su-500 bg-su-500 text-white shadow-sm shadow-su-500/30",
+                "border-[#138808] dark:border-[#2ECC71] bg-gradient-to-br from-[#2ECC71] to-[#138808] text-white shadow-sm shadow-emerald-500/25",
               isActive &&
-                "border-su-500 bg-slate-950 text-su-400 shadow-md shadow-su-500/25 ring-4 ring-su-500/15",
+                "border-[#FF9933] bg-slate-950 text-[#FF9933] shadow-md shadow-orange-500/25 ring-4 ring-[#FF9933]/15",
               !isDone &&
                 !isActive &&
                 "border-slate-700 bg-slate-900 text-slate-500"

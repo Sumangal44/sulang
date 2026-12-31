@@ -1,0 +1,40 @@
+{
+  "iconDefinitions": {
+    "su-file-dark": {
+      "iconPath": "./su-file-dark.svg"
+    },
+    "su-file-light": {
+      "iconPath": "./su-file-light.svg"
+    },
+    "su-folder-dark": {
+      "iconPath": "./su-folder-dark.svg"
+    },
+    "su-folder-light": {
+      "iconPath": "./su-folder-light.svg"
+    }
+  },
+  "fileExtensions": {
+    "su": "su-file-dark",
+    "sulang": "su-file-dark"
+  },
+  "languageIds": {
+    "su": "su-file-dark"
+  },
+  "folderNames": {
+    "sulang": "su-folder-dark",
+    "modules": "su-folder-dark"
+  },
+  "light": {
+    "fileExtensions": {
+      "su": "su-file-light",
+      "sulang": "su-file-light"
+    },
+    "languageIds": {
+      "su": "su-file-light"
+    },
+    "folderNames": {
+      "sulang": "su-folder-light",
+      "modules": "su-folder-light"
+    }
+  }
+}
