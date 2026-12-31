@@ -24,6 +24,6 @@
     "@types/node": "^22.20.8",
     "astro-expressive-code": "^0.38.3",
     "eslint": "^9.39.5",
-    "typescript": "7.0.2"
+    "typescript": "5.9.3"
   }
 }
