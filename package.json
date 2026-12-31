@@ -10,15 +10,19 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "test": "turbo test",
-    "test:coverage": "turbo test -- --coverage",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck",
     "clean": "turbo clean",
     "format": "prettier --write .",
-    "release:version": "changeset version",
+    "validate:lockfile": "node --experimental-strip-types scripts/validate-lockfile.ts",
+    "pm:detect": "node --experimental-strip-types scripts/detect-package-manager.ts",
+    "changelog:preview": "node --experimental-strip-types scripts/generate-changelog.ts",
+    "release:version": "node --experimental-strip-types scripts/version.ts",
+    "release:dry-run": "node --experimental-strip-types scripts/release.ts --dry-run",
     "release:publish": "changeset publish",
-    "release": "turbo build && changeset version && changeset publish"
+    "release": "node --experimental-strip-types scripts/release.ts"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^0.5.0",

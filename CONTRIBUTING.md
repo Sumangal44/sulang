@@ -7,7 +7,7 @@ Thank you for considering contributing to SuLang! This guide will help you get s
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/sulang/sulang.git
+git clone https://github.com/Sumangal44/sulang.git
 cd sulang
 ```
 

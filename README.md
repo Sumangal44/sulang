@@ -2,7 +2,7 @@
 
 A modern, simple and extensible programming language built with TypeScript and JavaScript.
 
-[![CI](https://github.com/sulang/sulang/actions/workflows/ci.yml/badge.svg)](https://github.com/sulang/sulang/actions/workflows/ci.yml)
+[![CI](https://github.com/Sumangal44/sulang/actions/workflows/ci.yml/badge.svg)](https://github.com/Sumangal44/sulang/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 ## Introduction
@@ -26,11 +26,14 @@ SuLang is a general-purpose programming language with a clean, readable syntax a
 - Functions, closures and recursion
 - Classes and instances
 - Modules (`import ... from "..."`)
-- Error handling (`try`/`catch`)
-- Modular standard library (console, math, string, array, object, json, file, time)
-- Interactive REPL
-- Lexer, parser, typed AST, semantic analysis and tree-walking interpreter
-- Lexical scoping and closures
+- Error handling (`try`/`catch`/`throw`)
+- Logical operators (`and`, `or`, `not`) with short-circuit evaluation
+- Modular browser-safe standard library (`console`, `math`, `string`, `array`, `object`, `json`, `file`, `time`)
+- Explicit opt-in filesystem permissions (`--allow-fs`, `--fs-root <dir>`)
+- Interactive REPL with persistent history and multi-line editing
+- Lexer, Pratt parser, typed AST, semantic analysis and tree-walking interpreter
+- Lexical scoping, closures, and runtime safety limits (call depth, step count, range size)
+- Online browser playground running the real interpreter (no `eval()`)
 - Multiple package manager support (npm, Bun, pnpm, Yarn)
 
 ## Installation
@@ -181,6 +184,13 @@ try {
 } catch error {
     print(error.message)
 }
+
+fun checkPositive(n) {
+    if n < 0 {
+        throw "Must be non-negative"
+    }
+    return n
+}
 ```
 
 ## CLI commands
@@ -189,12 +199,16 @@ try {
 |---------|-------------|
 | `su hello.su` | Run a SuLang file |
 | `su run hello.su` | Run a SuLang file |
+| `su run app.su --allow-fs` | Enable `stdlib/file` restricted to the script directory |
+| `su run app.su --fs-root ./data` | Restrict `stdlib/file` to `./data` |
 | `su repl` | Start the interactive REPL |
 | `su tokenize hello.su` | Show the token stream |
-| `su debug hello.su` | Show tokens and AST |
-| `su check hello.su` | Check syntax without running |
-| `su --version` | Show version |
+| `su debug hello.su` | Show tokens, AST and semantic check status |
+| `su check hello.su` | Run lexer, parser and semantic checks |
+| `su version` / `su --version` | Show version |
 | `su --help` | Show help |
+
+Filesystem access via `stdlib/file` is **disabled by default** and requires `--allow-fs` (or `--fs-root <dir>`). Path traversal outside the configured root directory is blocked.
 
 ## Architecture
 
@@ -221,10 +235,11 @@ The interpreter never uses `eval()` or `new Function()`; every language construc
 | `@su-lang/lexer` | Tokenizer |
 | `@su-lang/ast` | Typed AST, visitor, printer |
 | `@su-lang/parser` | Recursive descent + Pratt parser |
-| `@su-lang/runtime` | Interpreter, environments, values, classes, modules |
-| `@su-lang/stdlib` | Standard library modules |
-| `@su-lang/core` | Full language pipeline |
+| `@su-lang/runtime` | Semantic analyzer, interpreter, environments, values, functions, classes, modules |
+| `@su-lang/stdlib` | Browser-safe standard library modules |
+| `@su-lang/core` | Full language pipeline and re-exports |
 | `@su-lang/cli` | CLI and REPL (`su`) |
+| `@su-lang/playground` | Browser playground runner, lexer-based highlighter, examples, snippet sharing |
 
 ## Package managers
 

@@ -3,24 +3,34 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
 
 jobs:
   release:
-    name: Release
-    if: github.repository_owner == 'sulang'
+    name: Version PR or Publish
+    if: github.repository_owner == 'Sumangal44'
+    environment: release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - uses: pnpm/action-setup@v4
-        with:
-          version: 12
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
+          registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
+      - run: node --experimental-strip-types scripts/validate-lockfile.ts
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
@@ -28,7 +38,7 @@ jobs:
         id: changesets
         uses: changesets/action@v1
         with:
-          version: pnpm changeset version
+          version: pnpm release:version
           publish: pnpm release:publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

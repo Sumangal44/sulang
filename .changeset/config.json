@@ -3,11 +3,11 @@
   "changelog": [
     "@changesets/changelog-github",
     {
-      "repo": "sulang/sulang"
+      "repo": "Sumangal44/sulang"
     }
   ],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "always",
-  "ignore": []
+  "ignore": ["@su-lang/website", "@su-lang/docs"]
 }

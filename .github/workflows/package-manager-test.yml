@@ -6,64 +6,62 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: pm-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+
 jobs:
   pnpm:
-    name: pnpm
+    name: pnpm (canonical frozen lockfile)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 12
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
 
   npm:
-    name: npm
+    name: npm (no competing lockfile committed)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-      - run: npm install
-      - run: npm run typecheck
+          node-version: 22
+      - run: npm install --no-package-lock
       - run: npm run test
       - run: npm run build
 
   bun:
-    name: Bun
+    name: Bun (no competing lockfile committed)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      - run: bun install
-      - run: bun run typecheck
+      - run: bun install --no-save
       - run: bun run test
       - run: bun run build
 
   yarn:
-    name: Yarn
+    name: Yarn (no competing lockfile committed)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: yarn
+          node-version: 22
       - run: corepack enable
-      - run: yarn install --immutable
-      - run: yarn typecheck
+      - run: yarn install --no-immutable
       - run: yarn test
       - run: yarn build
