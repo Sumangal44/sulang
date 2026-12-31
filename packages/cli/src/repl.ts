@@ -104,9 +104,27 @@ export async function repl(options: ReplOptions = {}): Promise<void> {
     terminal: process.stdin.isTTY === true
   });
 
+  const lineQueue: string[] = [];
+  let pendingResolve: ((line: string | null) => void) | null = null;
   let closed = false;
+
+  rl.on("line", (line) => {
+    if (pendingResolve) {
+      const resolve = pendingResolve;
+      pendingResolve = null;
+      resolve(line);
+    } else {
+      lineQueue.push(line);
+    }
+  });
+
   rl.on("close", () => {
     closed = true;
+    if (pendingResolve) {
+      const resolve = pendingResolve;
+      pendingResolve = null;
+      resolve(null);
+    }
   });
 
   console.log(`SuLang REPL ${CLI_VERSION}`);
@@ -114,19 +132,20 @@ export async function repl(options: ReplOptions = {}): Promise<void> {
 
   let buffer = "";
 
-  const ask = (prompt: string): Promise<string | null> =>
-    new Promise((resolve) => {
-      if (closed) {
-        resolve(null);
-        return;
-      }
-      const onClose = () => resolve(null);
-      rl.once("close", onClose);
-      rl.question(prompt, (answer) => {
-        rl.removeListener("close", onClose);
-        resolve(answer);
-      });
+  const ask = (prompt: string): Promise<string | null> => {
+    if (process.stdin.isTTY === true) {
+      process.stdout.write(prompt);
+    }
+    if (lineQueue.length > 0) {
+      return Promise.resolve(lineQueue.shift()!);
+    }
+    if (closed) {
+      return Promise.resolve(null);
+    }
+    return new Promise((resolve) => {
+      pendingResolve = resolve;
     });
+  };
 
   for (;;) {
     const prompt = buffer === "" ? "> " : "... ";

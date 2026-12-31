@@ -15,7 +15,8 @@ export async function cli(argv: string[] = process.argv): Promise<void> {
   program
     .name("su")
     .description("SuLang — a modern, simple and extensible programming language.")
-    .version(`su ${CLI_VERSION}`, "-v, --version", "output the version number");
+    .version(`su ${CLI_VERSION}`, "-v, --version", "output the version number")
+    .enablePositionalOptions();
 
   program
     .command("run")
@@ -24,7 +25,14 @@ export async function cli(argv: string[] = process.argv): Promise<void> {
     .option("--no-eval", "disable execution (parse only)")
     .option("--allow-fs", "enable stdlib/file restricted to the script directory", false)
     .option("--fs-root <dir>", "restrict stdlib/file access to a specific directory")
-    .action(runCommand);
+    .action((file: string, opts: { eval?: boolean; allowFs?: boolean; fsRoot?: string }) => {
+      const rootOpts = program.opts<{ allowFs?: boolean; fsRoot?: string }>();
+      runCommand(file, {
+        eval: opts.eval,
+        allowFs: opts.allowFs || rootOpts.allowFs,
+        fsRoot: opts.fsRoot ?? rootOpts.fsRoot
+      });
+    });
 
   program
     .command("debug")

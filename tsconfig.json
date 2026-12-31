@@ -35,5 +35,11 @@
     "tsup.config.ts",
     "eslint.config.js"
   ],
-  "exclude": ["node_modules", "dist", "apps/website/dist", "apps/docs/.vitepress", "apps/docs/.vitepress/dist"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "apps/website",
+    "apps/docs/.vitepress",
+    "apps/docs/.vitepress/dist"
+  ]
 }

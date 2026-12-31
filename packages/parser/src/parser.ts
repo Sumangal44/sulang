@@ -498,7 +498,7 @@ export class Parser {
       case "(":
         return this.finishCall(left);
       case ".": {
-        const name = this.consume("IDENTIFIER", "Expect property name after '.'.");
+        const name = this.consumePropertyName("Expect property name after '.'.");
         return {
           kind: "Member",
           object: left,
@@ -634,6 +634,18 @@ export class Parser {
 
   private consume(type: TokenType, message: string): Token {
     if (this.check(type)) return this.advance();
+    throw this.errorAtCurrent(message);
+  }
+
+  private consumePropertyName(message: string): Token {
+    if (
+      this.check("IDENTIFIER") ||
+      this.check("PRINT") ||
+      this.check("PRINTLN") ||
+      this.check("INPUT")
+    ) {
+      return this.advance();
+    }
     throw this.errorAtCurrent(message);
   }
 

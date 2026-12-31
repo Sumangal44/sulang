@@ -329,7 +329,17 @@ export class Interpreter implements CallFrameExecutor {
       iterEnv.define(statement.variable.lexeme, item);
       const bodyEnv = new Environment(iterEnv);
       try {
-        value = this.runInEnvironment(bodyEnv, statement.body);
+        if (statement.body.kind === "Block") {
+          value = this.runInEnvironment(bodyEnv, statement.body);
+        } else {
+          const prev = this.env;
+          this.env = bodyEnv;
+          try {
+            value = this.execute(statement.body);
+          } finally {
+            this.env = prev;
+          }
+        }
       } catch (error) {
         if (error instanceof BreakError) break;
         if (error instanceof ContinueError) continue;

@@ -218,7 +218,11 @@ export class SemanticAnalyzer {
     this.loopDepth++;
     // Resolve body statements inside loop scope so `let` shadowing checks work cleanly.
     this.beginScope();
-    this.resolveStatements(stmt.body.statements);
+    if (stmt.body.kind === "Block") {
+      this.resolveStatements(stmt.body.statements);
+    } else {
+      this.resolveStatement(stmt.body);
+    }
     this.endScope();
     this.loopDepth--;
     this.endScope();

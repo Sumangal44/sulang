@@ -62,6 +62,15 @@ export class ModuleLoader {
       }
       this.cache.set(cacheKey, exports);
       return exports;
+    } catch (error) {
+      if (error instanceof RuntimeError) {
+        throw error;
+      }
+      throw new RuntimeError(
+        error instanceof Error ? error.message : String(error),
+        location.line,
+        location.column
+      );
     } finally {
       this.loading.delete(cacheKey);
     }

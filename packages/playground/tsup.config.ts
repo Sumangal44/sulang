@@ -1,6 +1,4 @@
-import { defineConfig } from "tsup";
-
-export default defineConfig({
+export default {
   entry: ["src/index.ts"],
   format: ["cjs", "esm"],
   dts: false,
@@ -8,4 +6,4 @@ export default defineConfig({
   sourcemap: true,
   bundle: true,
   platform: "browser"
-});
+};

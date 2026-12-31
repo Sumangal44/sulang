@@ -1,6 +1,21 @@
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
+const packagesDir = path.resolve(__dirname, "packages");
+
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@su-lang/lexer": path.join(packagesDir, "lexer/src/index.ts"),
+      "@su-lang/ast": path.join(packagesDir, "ast/src/index.ts"),
+      "@su-lang/parser": path.join(packagesDir, "parser/src/index.ts"),
+      "@su-lang/runtime": path.join(packagesDir, "runtime/src/index.ts"),
+      "@su-lang/stdlib": path.join(packagesDir, "stdlib/src/index.ts"),
+      "@su-lang/core": path.join(packagesDir, "core/src/index.ts"),
+      "@su-lang/cli": path.join(packagesDir, "cli/src/index.ts"),
+      "@su-lang/playground": path.join(packagesDir, "playground/src/index.ts")
+    }
+  },
   test: {
     include: ["packages/**/*.test.ts", "packages/**/*.test.tsx", "tests/**/*.test.ts"],
     exclude: ["node_modules", "dist", "**/dist/**"],

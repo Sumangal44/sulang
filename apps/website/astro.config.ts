@@ -1,17 +1,26 @@
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 import tailwind from "@astrojs/tailwind";
 import sitemap from "@astrojs/sitemap";
-import expressiveCode from "astro-expressive-code";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const packagesDir = path.resolve(__dirname, "../../packages");
+const suGrammar = JSON.parse(
+  readFileSync(path.resolve(__dirname, "../docs/.vitepress/su.tmLanguage.json"), "utf8")
+);
 
 export default defineConfig({
-  integrations: [tailwind(), sitemap(), expressiveCode()],
+  integrations: [tailwind(), sitemap()],
   site: "https://sulang.dev",
   outDir: "dist",
+  markdown: {
+    shikiConfig: {
+      theme: "github-dark",
+      langs: [{ ...suGrammar, name: "su", aliases: ["sulang"] }]
+    }
+  },
   vite: {
     resolve: {
       alias: {
