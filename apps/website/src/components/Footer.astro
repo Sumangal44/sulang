@@ -1,0 +1,26 @@
+---
+import { GitHub, Code } from "lucide-astro";
+---
+
+<footer class="border-t border-slate-800 bg-slate-950 pt-12 pb-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row justify-between items-center gap-6">
+      <div class="flex items-center gap-2">
+        <Code class="w-5 h-5 text-su-500" />
+        <span class="text-lg font-bold tracking-tight">SuLang</span>
+      </div>
+      <p class="text-sm text-slate-500">
+        A modern, simple and extensible programming language.
+      </p>
+      <div class="flex items-center gap-4 text-sm text-slate-500">
+        <a href="https://github.com/sulang/sulang" target="_blank" rel="noopener noreferrer" class="hover:text-su-500 transition">
+          GitHub
+        </a>
+        <a href="/docs/" class="hover:text-su-500 transition">Documentation</a>
+        <a href="/community" class="hover:text-su-500 transition">Community</a>
+        <span class="mx-1">&middot;</span>
+        <span>© {new Date().getFullYear()} SuLang project. MIT License.</span>
+      </div>
+    </div>
+  </div>
+</footer>

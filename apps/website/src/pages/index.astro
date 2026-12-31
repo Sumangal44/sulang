@@ -1,0 +1,226 @@
+---
+import Layout from "../layouts/MainLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import CodeWindow from "../components/CodeWindow.astro";
+import InstallCommand from "../components/InstallCommand.astro";
+import FeatureCard from "../components/FeatureCard.astro";
+import ReleaseCard from "../components/ReleaseCard.astro";
+import CommunitySection from "../components/CommunitySection.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import { Code, Layers, Play, Shield, Rocket, Sparkles, Terminal, Glasses } from "lucide-astro";
+
+const features = [
+  {
+    title: "Simple syntax",
+    description: "Clean, readable code with minimal ceremony. Designed to be easy to learn.",
+    icon: Layers
+  },
+  {
+    title: "Modern features",
+    description: "Functions, closures, classes, modules, arrays and objects.",
+    icon: Sparkles
+  },
+  {
+    title: "Strong developer experience",
+    description: "REPL, debugger, helpful error messages and a tree-walking interpreter.",
+    icon: Terminal
+  },
+  {
+    title: "Safe runtime",
+    description = "Controlled filesystem access and safe module resolution.",
+    icon: Shield
+  },
+  {
+    title: "Extensible",
+    description = "Modular standard library and an architecture built for extension.",
+    icon: Glasses
+  },
+  {
+    title: "TypeScript",
+    description = "Implemented in TypeScript with a typed AST and semantic analysis.",
+    icon: Code
+  }
+];
+
+const codeExamples = [
+  { label: "Hello World", code: 'print("Hello, World!")\nprintln("Welcome to SuLang!")' },
+  {
+    label: "Variables",
+    code: "let name = \"Sumangal\"\nlet age = 20\nconst PI = 3.14159"
+  },
+  {
+    label: "Conditions",
+    code: "if age >= 18 {\n    print(\"Adult\")\n} else {\n    print(\"Minor\")\n}"
+  },
+  {
+    label: "Functions",
+    code: "fun greet(name) {\n    return \"Hello \" + name\n}\nprint(greet(\"Sumangal\"))"
+  },
+  {
+    label: "Classes",
+    code: "class Person {\n    fun init(name) { this.name = name }\n    fun greet() { print(\"Hello \" + this.name) }\n}\nlet p = Person(\"Sam\")\np.greet()"
+  }
+];
+
+const release = {
+  version: "0.1.0",
+  date: "January 1, 2026",
+  highlights: ["Initial release", "Tree-walking interpreter", "Standard library", "CLI and REPL"]
+};
+---
+
+<Layout title="SuLang — Programming without limits.">
+  <!-- Hero -->
+  <header class="relative px-4 py-16 lg:py-24 overflow-hidden">
+    <div class="mx-auto max-w-5xl text-center">
+      <div class="inline-flex items-center gap-2 rounded-full border border-su-500/30 bg-su-500/10 px-3 py-1 text-su-400 text-xs font-semibold mb-6">
+        <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-su-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-su-500"></span></span>
+        v0.1.0
+      </div>
+      <h1 class="text-5xl md:text-7xl font-bold text-balance tracking-tight text-white mb-6">
+        Programming without limits.
+      </h1>
+      <p class="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-8 leading-relaxed">
+        Meet SuLang — a modern, simple and extensible programming language built with TypeScript and JavaScript.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/download" class="px-6 py-3 bg-su-500 hover:bg-su-400 text-white rounded-xl font-semibold transition shadow-lg shadow-su-500/20">
+          Download
+        </a>
+        <a href="/playground" class="px-6 py-3 border border-slate-700 hover:border-su-500 text-slate-200 hover:text-white rounded-xl font-semibold transition">
+          Try in playground
+        </a>
+      </div>
+      <div class="mt-10 flex items-center justify-center gap-6 text-xs text-slate-500">
+        <span>Supports npm, Bun, pnpm, Yarn</span>
+        <ThemeToggle />
+      </div>
+    </div>
+
+    <div class="absolute -inset-1 bg-gradient-to-r from-su-500/10 via-su-500/0 to-su-500/10 blur-3xl -z-10" />
+  </header>
+
+  <!-- Interactive code preview -->
+  <section class="border-y border-slate-800 bg-slate-950 py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row gap-8 items-start lg:items-center">
+        <div class="lg:w-1/2 space-y-6">
+          <h2 class="text-2xl font-bold text-white">See it in action</h2>
+          <p class="text-slate-400 leading-relaxed">
+            SuLang code is concise and readable. No build step — just write and run.
+          </p>
+          <div class="flex gap-4 overflow-x-auto pb-2">
+            {codeExamples.map((example) => (
+              <button
+                class="whitespace-nowrap px-4 py-2 rounded-lg border border-slate-800 bg-slate-900 text-sm text-slate-300 hover:bg-slate-800 hover:border-su-500 transition"
+              >
+                {example.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="lg:w-1/2">
+          <CodeWindow code={codeExamples[0].code} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Installation -->
+  <section class="py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-2xl font-bold text-white">Installation</h2>
+        <p class="text-slate-400 mt-2">Install SuLang with your preferred package manager.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <InstallCommand manager="npm" />
+        <InstallCommand manager="bun" />
+        <InstallCommand manager="pnpm" />
+        <InstallCommand manager="yarn" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="border-y border-slate-800 bg-slate-900 py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h2 class="text-2xl font-bold text-white">Features</h2>
+        <p class="text-slate-400 mt-2">Everything you need to build real programs.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {features.map((f) => (
+          <FeatureCard title={f.title} description={f.description} icon={f.icon} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Why SuLang -->
+  <section class="py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="lg:grid lg:grid-cols-2 lg:items-center lg:gap-12">
+        <div class="space-y-6">
+          <h2 class="text-2xl font-bold text-white">Why SuLang</h2>
+          <ul class="space-y-4 text-slate-400 leading-relaxed">
+            <li class="flex items-center gap-3">
+              <span class="w-5 h-5 text-su-500">✓</span>
+              Simple, modern syntax that reads like English
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="w-5 h-5 text-su-500">✓</span>
+              No eval() — a real tree-walking interpreter
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="w-5 h-5 text-su-500">✓</span>
+              Lexical scoping, closures and recursion
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="w-5 h-5 text-su-500">✓</span>
+              Modular standard library and safe filesystem access
+            </li>
+            <li class="flex items-center gap-3">
+              <span class="w-5 h-5 text-su-500">✓</span>
+              Helpful error messages with source locations
+            </li>
+          </ul>
+        </div>
+        <div>
+          <CodeWindow code="fun fact(n) {\n    if n <= 1 { return 1 }\n    return n * fact(n - 1)\n}\n\nprint(fact(5)) // 120" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest release -->
+  <section class="border-y border-slate-800 bg-slate-950 py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl font-bold text-white">Latest release</h2>
+        <a href="/changelog" class="text-sm text-su-500 hover:underline">View changelog →</a>
+      </div>
+      <ReleaseCard version={release.version} date={release.date} highlights={release.highlights} />
+    </div>
+  </section>
+
+  <!-- Documentation links -->
+  <section class="py-16">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-2xl font-bold text-white mb-6">Documentation</h2>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/docs/" class="px-6 py-3 border border-slate-700 hover:border-su-500 text-slate-200 hover:text-white rounded-xl font-semibold transition">
+          Read the docs
+        </a>
+        <a href="/playground" class="px-6 py-3 bg-su-500 hover:bg-su-400 text-white rounded-xl font-semibold transition shadow-lg shadow-su-500/20">
+          Open playground
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Community -->
+  <CommunitySection />
+
+  <Footer />
+</Layout>

@@ -1,0 +1,23 @@
+---
+interface Props {
+  code?: string;
+  language?: string;
+  showControls?: boolean;
+}
+
+const { code = 'print("Hello, World!")\nprintln("Welcome to SuLang!")', language = "su", showControls = true } = Astro.props;
+---
+
+<div class="code-window">
+  <div class="code-window-header">
+    <div class="dot red"></div>
+    <div class="dot yellow"></div>
+    <div class="dot green"></div>
+    {showControls && (
+      <div class="ml-auto flex items-center gap-2 text-xs text-slate-500">
+        <span>{language}</span>
+      </div>
+    )}
+  </div>
+  <pre class="p-4 font-mono text-sm overflow-auto"><code>{code}</code></pre>
+</div>

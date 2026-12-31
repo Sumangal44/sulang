@@ -1,0 +1,28 @@
+---
+interface Props {
+  manager?: "npm" | "bun" | "pnpm" | "yarn";
+}
+
+const { manager = "npm" } = Astro.props;
+
+const commands: Record<string, string> = {
+  npm: "npm install -g su-lang",
+  bun: "bun install -g su-lang",
+  pnpm: "pnpm install -g su-lang",
+  yarn: "yarn global add su-lang"
+};
+
+const managerLabel: Record<string, string> = {
+  npm: "npm",
+  bun: "Bun",
+  pnpm: "pnpm",
+  yarn: "Yarn"
+};
+---
+
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl bg-slate-950 border border-slate-800 p-4 shadow-lg">
+  <div class="text-sm font-medium text-slate-300 sm:text-left">
+    Install with {managerLabel[manager]}
+  </div>
+  <pre class="w-full sm:w-auto font-mono text-sm text-su-400 bg-slate-900 rounded p-3 overflow-auto">{commands[manager]}</pre>
+</div>

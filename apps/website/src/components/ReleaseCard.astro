@@ -1,0 +1,21 @@
+---
+interface Props {
+  version: string;
+  date: string;
+  highlights: string[];
+}
+
+const { version, date, highlights } = Astro.props;
+---
+
+<div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+  <div class="flex items-center gap-3 mb-3">
+    <span class="text-sm font-mono font-bold text-su-500">v{version}</span>
+    <span class="text-xs text-slate-500">{date}</span>
+  </div>
+  <ul class="text-sm text-slate-400 space-y-2 list-disc pl-5">
+    {highlights.map((h) => (
+      <li>{h}</li>
+    ))}
+  </ul>
+</div>
