@@ -3,11 +3,9 @@ import { defineConfig } from "tsup";
 export default defineConfig({
   entry: ["src/index.ts"],
   format: ["cjs", "esm"],
-  dts: true,
+  dts: false,
   clean: true,
   sourcemap: true,
   bundle: true,
-  external: (id) =>
-    id.startsWith("@su-lang/") ||
-    ["path", "fs", "readline", "os"].includes(id)
+  external: ["path", "fs", "readline", "os"]
 });
