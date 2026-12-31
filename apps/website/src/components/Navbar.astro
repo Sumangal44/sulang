@@ -1,5 +1,5 @@
 ---
-import { Menu, X, Sun, Moon, Code, GitHub } from "lucide-astro";
+import { Menu, X, Sun, Moon, Code, Github } from "lucide-astro";
 
 interface Props {
   title?: string;
@@ -7,8 +7,11 @@ interface Props {
 
 const { title = "SuLang" } = Astro.props;
 
-const isDark = localStorage.getItem("su-theme") === "dark" ||
-  (!localStorage.getItem("su-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+const isDark =
+  typeof window !== "undefined" &&
+  (localStorage.getItem("su-theme") === "dark" ||
+    (!localStorage.getItem("su-theme") &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches));
 ---
 
 <script>
@@ -48,7 +51,7 @@ const isDark = localStorage.getItem("su-theme") === "dark" ||
           rel="noopener noreferrer"
           class="p-2 rounded-md hover:bg-slate-800 text-slate-300 transition"
         >
-          <GitHub class="w-5 h-5" />
+          <Github class="w-5 h-5" />
         </a>
       </div>
     </div>

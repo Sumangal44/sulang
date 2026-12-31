@@ -1,8 +1,11 @@
 ---
 import { Sun, Moon } from "lucide-astro";
 
-const isDark = localStorage.getItem("su-theme") === "dark" ||
-  (!localStorage.getItem("su-theme") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+const isDark =
+  typeof window !== "undefined" &&
+  (localStorage.getItem("su-theme") === "dark" ||
+    (!localStorage.getItem("su-theme") &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches));
 ---
 
 <script>
