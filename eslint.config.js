@@ -17,6 +17,6 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
       "no-console": "off"
     },
-    ignores: ["node_modules", "dist", "apps/website/dist", "apps/docs/.vitepress/dist"]
+    ignores: ["node_modules", "dist", "apps/website/dist", "apps/docs/.vitepress/dist", "**/*.astro"]
   }
 );

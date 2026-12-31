@@ -118,10 +118,7 @@ export class Environment {
   }
 
   private ancestor(distance: number): Environment {
-    let env: Environment = this;
-    for (let i = 0; i < distance; i++) {
-      env = env.enclosing!;
-    }
-    return env;
+    if (distance <= 0) return this;
+    return this.enclosing!.ancestor(distance - 1);
   }
 }

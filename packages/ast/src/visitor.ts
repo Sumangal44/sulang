@@ -68,9 +68,9 @@ export interface Visitor<C, R> {
   visitContinue(node: ContinueStatement, context: C): R;
 }
 
-export interface ExpressionVisitor<C, R> extends Visitor<C, R> {}
+export type ExpressionVisitor<C, R> = Visitor<C, R>;
 
-export interface StatementVisitor<C, R> extends Visitor<C, R> {}
+export type StatementVisitor<C, R> = Visitor<C, R>;
 
 /**
  * Accept helper used by nodes (optional). Kept separate so the AST stays
