@@ -8,8 +8,7 @@ export default defineConfig({
   sourcemap: true,
   bundle: true,
   external: (id) =>
-    id.startsWith("@su-lang/") ||
-    ["path", "fs", "readline", "os", "commander"].includes(id),
+    id.startsWith("@su-lang/") || ["path", "fs", "readline", "os"].includes(id),
   banner: {
     js: "#!/usr/bin/env node"
   }
