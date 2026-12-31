@@ -1,0 +1,37 @@
+---
+import Layout from "../layouts/MainLayout.astro";
+import CodeWindow from "../components/CodeWindow.astro";
+---
+
+<Layout title="Playground — SuLang">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12">
+    <h1 class="text-3xl font-bold text-white mb-6">Playground</h1>
+    <p class="text-slate-400 mb-8 leading-relaxed">
+      Experiment with SuLang in your browser. The playground runs the real SuLang
+      interpreter compiled for the browser — no <code>eval()</code>, no server-side
+      execution.
+    </p>
+
+    <div class="rounded-xl border border-slate-800 bg-slate-950 p-6 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-sm font-medium text-slate-300">Playground</span>
+        <div class="flex gap-2">
+          <button class="px-3 py-1 rounded text-xs text-slate-400 hover:text-white">Run</button>
+          <button class="px-3 py-1 rounded text-xs text-slate-400 hover:text-white">Reset</button>
+        </div>
+      </div>
+      <CodeWindow code='print("Hello from the playground!")' />
+      <div class="mt-4 rounded-lg border border-slate-800 bg-slate-900 p-4 font-mono text-sm text-slate-400">
+        Output will appear here.
+      </div>
+    </div>
+
+    <div class="mt-12">
+      <h2 class="text-xl font-bold text-white mb-4">Try these examples</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <CodeWindow code="let name = input(\"What is your name? \")\nprint(\"Hello \" + name)" showControls={false} />
+        <CodeWindow code="fun fact(n) {\n    if n <= 1 { return 1 }\n    return n * fact(n - 1)\n}\nprint(fact(5))" showControls={false} />
+      </div>
+    </div>
+  </div>
+</Layout>
