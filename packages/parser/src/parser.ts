@@ -13,20 +13,11 @@ import type {
   ClassDeclaration,
   ClassMethod,
   ImportStatement,
-  BreakStatement,
-  ContinueStatement,
-  LiteralExpression,
-  BinaryExpression,
-  UnaryExpression,
-  VariableExpression,
-  AssignmentExpression,
+  TryStatement,
+  ThrowStatement,
   CallExpression,
-  RangeExpression,
-  ArrayExpression,
-  ObjectExpression,
-  MemberExpression,
-  FunctionExpression,
-  ObjectProperty
+  ObjectProperty,
+  BinaryExpression
 } from "@su-lang/ast";
 import { ParseError } from "./parser-error.ts";
 import { Precedence } from "./precedence.ts";
@@ -39,10 +30,41 @@ export interface ParseResult {
   errors: ParseError[];
 }
 
+const MAX_PARAMS = 255;
+
+/**
+ * Maps infix/postfix token types to their Pratt precedence levels.
+ */
+const INFIX_PRECEDENCE: Partial<Record<TokenType, Precedence>> = {
+  "=": Precedence.ASSIGNMENT,
+  "+=": Precedence.ASSIGNMENT,
+  "-=": Precedence.ASSIGNMENT,
+  "*=": Precedence.ASSIGNMENT,
+  "/=": Precedence.ASSIGNMENT,
+  OR: Precedence.OR,
+  AND: Precedence.AND,
+  "==": Precedence.EQUALITY,
+  "!=": Precedence.EQUALITY,
+  ">": Precedence.COMPARISON,
+  ">=": Precedence.COMPARISON,
+  "<": Precedence.COMPARISON,
+  "<=": Precedence.COMPARISON,
+  "..": Precedence.RANGE,
+  "+": Precedence.TERM,
+  "-": Precedence.TERM,
+  "*": Precedence.FACTOR,
+  "/": Precedence.FACTOR,
+  "%": Precedence.FACTOR,
+  "**": Precedence.EXPONENT,
+  "(": Precedence.CALL,
+  ".": Precedence.CALL,
+  "[": Precedence.CALL
+};
+
 /**
  * SuLang parser.
  *
- * Recursive descent for statements, precedence-climbing (Pratt-style) for
+ * Uses recursive descent for statements and a table-driven Pratt parser for
  * expressions. Reports errors and attempts panic-mode recovery at statement
  * boundaries so a single syntax error does not abort the whole file.
  */
@@ -50,7 +72,6 @@ export class Parser {
   private tokens: Token[];
   private current = 0;
   private errors: ParseError[] = [];
-  private hadError = false;
 
   constructor(tokens: Token[]) {
     this.tokens = tokens;
@@ -59,16 +80,20 @@ export class Parser {
   parse(): ParseResult {
     const statements: Statement[] = [];
     while (!this.isAtEnd()) {
+      // Tolerate stray semicolons between statements.
+      while (this.match(";")) {
+        // skip
+      }
+      if (this.isAtEnd()) break;
       const stmt = this.declaration();
       if (stmt) statements.push(stmt);
-      // Tolerate stray semicolons between statements.
       this.match(";");
     }
     return { statements, errors: this.errors };
   }
 
   /* ------------------------------------------------------------------ */
-  // Declarations
+  // Declarations (recursive descent)
   /* ------------------------------------------------------------------ */
 
   private declaration(): Statement | null {
@@ -80,7 +105,6 @@ export class Parser {
       return this.statement();
     } catch (error) {
       if (error instanceof ParseError) {
-        this.hadError = true;
         this.errors.push(error);
         this.synchronize();
         return null;
@@ -89,7 +113,7 @@ export class Parser {
     }
   }
 
-  private varDeclaration(): VariableDeclaration | null {
+  private varDeclaration(): VariableDeclaration {
     const isConst = this.previous().type === "CONST";
     const name = this.consume("IDENTIFIER", "Expect variable name.");
 
@@ -109,19 +133,9 @@ export class Parser {
     };
   }
 
-  private functionDeclaration(): FunctionDeclaration | null {
+  private functionDeclaration(): FunctionDeclaration {
     const name = this.consume("IDENTIFIER", "Expect function name.");
-    this.consume("(", "Expect '(' after function name.");
-    const params: Token[] = [];
-    if (!this.check(")")) {
-      do {
-        if (params.length >= 8) {
-          this.errorAtCurrent("Cannot have more than 8 parameters.");
-        }
-        params.push(this.consume("IDENTIFIER", "Expect parameter name."));
-      } while (this.match(","));
-    }
-    this.consume(")", "Expect ')' after parameters.");
+    const params = this.parseParamList();
     this.consume("{", "Expect '{' before function body.");
     const body = this.blockStatement();
     this.match(";");
@@ -135,23 +149,17 @@ export class Parser {
     };
   }
 
-  private classDeclaration(): ClassDeclaration | null {
+  private classDeclaration(): ClassDeclaration {
     const name = this.consume("IDENTIFIER", "Expect class name.");
     this.consume("{", "Expect '{' before class body.");
     const methods: ClassMethod[] = [];
     while (!this.check("}") && !this.isAtEnd()) {
       this.consume("FUN", "Expect 'fun' before method name.");
       const methodName = this.consume("IDENTIFIER", "Expect method name.");
-      this.consume("(", "Expect '(' after method name.");
-      const params: Token[] = [];
-      if (!this.check(")")) {
-        do {
-          params.push(this.consume("IDENTIFIER", "Expect parameter name."));
-        } while (this.match(","));
-      }
-      this.consume(")", "Expect ')' after parameters.");
+      const params = this.parseParamList();
       this.consume("{", "Expect '{' before method body.");
       const body = this.blockStatement();
+      this.match(";");
       methods.push({ name: methodName, params, body });
     }
     this.consume("}", "Expect '}' after class body.");
@@ -165,7 +173,7 @@ export class Parser {
     };
   }
 
-  private importDeclaration(): ImportStatement | null {
+  private importDeclaration(): ImportStatement {
     let name: Token | null = null;
     if (this.check("IDENTIFIER")) {
       name = this.advance();
@@ -181,30 +189,55 @@ export class Parser {
     };
   }
 
+  private parseParamList(): Token[] {
+    this.consume("(", "Expect '(' before parameter list.");
+    const params: Token[] = [];
+    if (!this.check(")")) {
+      do {
+        if (this.check(")")) break;
+        if (params.length >= MAX_PARAMS) {
+          throw this.errorAtCurrent(`Cannot have more than ${MAX_PARAMS} parameters.`);
+        }
+        params.push(this.consume("IDENTIFIER", "Expect parameter name."));
+      } while (this.match(","));
+    }
+    this.consume(")", "Expect ')' after parameters.");
+    return params;
+  }
+
   /* ------------------------------------------------------------------ */
-  // Statements
+  // Statements (recursive descent)
   /* ------------------------------------------------------------------ */
 
   private statement(): Statement {
     if (this.match("IF")) return this.ifStatement();
     if (this.match("WHILE")) return this.whileStatement();
     if (this.match("FOR")) return this.forStatement();
+    if (this.match("TRY")) return this.tryStatement();
+    if (this.match("THROW")) return this.throwStatement();
     if (this.match("RETURN")) return this.returnStatement();
     if (this.match("BREAK")) {
+      const kw = this.previous();
       this.match(";");
-      return { kind: "Break", location: this.locationOf(this.previous()) };
+      return { kind: "Break", location: this.locationOf(kw) };
     }
     if (this.match("CONTINUE")) {
+      const kw = this.previous();
       this.match(";");
-      return { kind: "Continue", location: this.locationOf(this.previous()) };
+      return { kind: "Continue", location: this.locationOf(kw) };
     }
     if (this.match("{")) return this.blockStatement();
     return this.expressionStatement();
   }
 
   private blockStatement(): BlockStatement {
+    const openBrace = this.previous();
     const statements: Statement[] = [];
     while (!this.check("}") && !this.isAtEnd()) {
+      while (this.match(";")) {
+        // skip stray semicolons
+      }
+      if (this.check("}") || this.isAtEnd()) break;
       const stmt = this.declaration();
       if (stmt) statements.push(stmt);
     }
@@ -212,12 +245,12 @@ export class Parser {
     return {
       kind: "Block",
       statements,
-      location: this.locationOf(this.previous())
+      location: this.locationOf(openBrace)
     };
   }
 
   private ifStatement(): IfStatement {
-    // if condition { ... } else { ... }  (no parentheses)
+    const kw = this.previous();
     const condition = this.expression();
     const thenBranch = this.statement();
     let elseBranch: Statement | null = null;
@@ -229,24 +262,24 @@ export class Parser {
       condition,
       thenBranch,
       elseBranch,
-      location: this.locationOf(this.previous())
+      location: this.locationOf(kw)
     };
   }
 
   private whileStatement(): WhileStatement {
-    // while condition { ... }  (no parentheses)
+    const kw = this.previous();
     const condition = this.expression();
     const body = this.statement();
     return {
       kind: "While",
       condition,
       body,
-      location: this.locationOf(this.previous())
+      location: this.locationOf(kw)
     };
   }
 
   private forStatement(): ForStatement {
-    // for i in 1..10 { ... }
+    const kw = this.previous();
     const variable = this.consume("IDENTIFIER", "Expect loop variable name.");
     this.consume("IN", "Expect 'in' after loop variable.");
     const iterable = this.expression();
@@ -257,20 +290,61 @@ export class Parser {
       variable,
       iterable,
       body,
-      location: this.locationOf(this.previous())
+      location: this.locationOf(kw)
+    };
+  }
+
+  private tryStatement(): TryStatement {
+    const kw = this.previous();
+    this.consume("{", "Expect '{' after 'try'.");
+    const tryBlock = this.blockStatement();
+    this.consume("CATCH", "Expect 'catch' after try block.");
+    if (this.check("(")) {
+      throw this.errorAtCurrent("Expect error variable name or '{' after 'catch' (parentheses are not used).");
+    }
+    let catchParam: Token | null = null;
+    if (this.check("IDENTIFIER")) {
+      catchParam = this.advance();
+    }
+    this.consume("{", "Expect '{' before catch block.");
+    const catchBlock = this.blockStatement();
+    this.match(";");
+    return {
+      kind: "Try",
+      tryBlock,
+      catchParam,
+      catchBlock,
+      location: this.locationOf(kw)
+    };
+  }
+
+  private throwStatement(): ThrowStatement {
+    const kw = this.previous();
+    const value = this.expression();
+    this.match(";");
+    return {
+      kind: "Throw",
+      value,
+      location: this.locationOf(kw)
     };
   }
 
   private returnStatement(): ReturnStatement {
+    const kw = this.previous();
     let value: Expression | null = null;
-    if (!this.check(";") && !this.check("}") && !this.isAtEnd()) {
+    if (
+      !this.check(";") &&
+      !this.check("}") &&
+      !this.isAtEnd() &&
+      this.peek().line === kw.line
+    ) {
       value = this.expression();
     }
     this.match(";");
     return {
       kind: "Return",
       value,
-      location: this.locationOf(this.previous())
+      location: this.locationOf(kw)
     };
   }
 
@@ -285,208 +359,220 @@ export class Parser {
   }
 
   /* ------------------------------------------------------------------ */
-  // Expressions (Pratt / precedence climbing)
+  // Expressions (Pratt parser)
   /* ------------------------------------------------------------------ */
 
   private expression(): Expression {
-    return this.assignment();
+    return this.parsePrecedence(Precedence.ASSIGNMENT);
   }
 
-  private assignment(): Expression {
-    const expr = this.or();
+  private parsePrecedence(minPrecedence: Precedence): Expression {
+    const token = this.advance();
+    let left = this.parsePrefix(token);
 
-    if (this.match("=", "+=", "-=", "*=", "/=")) {
-      const equals = this.previous();
-      const value = this.assignment();
-      const op = equals.lexeme;
+    while (!this.isAtEnd()) {
+      const next = this.peek();
+      const precedence = INFIX_PRECEDENCE[next.type] ?? Precedence.NONE;
+      if (precedence < minPrecedence) break;
 
-      if (expr.kind === "Variable") {
-        let assigned = value;
-        // Compound assignment: x += y  becomes  x = x + y.
-        if (op === "+=") {
-          assigned = { kind: "Binary", left: expr, operator: { ...equals, lexeme: "+" }, right: value, location: expr.location };
-        } else if (op === "-=") {
-          assigned = { kind: "Binary", left: expr, operator: { ...equals, lexeme: "-" }, right: value, location: expr.location };
-        } else if (op === "*=") {
-          assigned = { kind: "Binary", left: expr, operator: { ...equals, lexeme: "*" }, right: value, location: expr.location };
-        } else if (op === "/=") {
-          assigned = { kind: "Binary", left: expr, operator: { ...equals, lexeme: "/" }, right: value, location: expr.location };
+      // Avoid treating a new line's `(` or `[` as a postfix call/index when
+      // semicolons are omitted (e.g., `let a = 1\n[1, 2].push(3)`).
+      if (
+        (next.type === "(" || next.type === "[") &&
+        next.line !== this.previous().line
+      ) {
+        break;
+      }
+
+      this.advance();
+      left = this.parseInfix(left, next, precedence);
+    }
+
+    return left;
+  }
+
+  private parsePrefix(token: Token): Expression {
+    switch (token.type) {
+      case "FALSE":
+        return { kind: "Literal", value: false, location: this.locationOf(token) };
+      case "TRUE":
+        return { kind: "Literal", value: true, location: this.locationOf(token) };
+      case "NULL":
+        return { kind: "Literal", value: null, location: this.locationOf(token) };
+      case "NUMBER":
+        return { kind: "Literal", value: Number(token.lexeme), location: this.locationOf(token) };
+      case "STRING":
+        return { kind: "Literal", value: token.lexeme, location: this.locationOf(token) };
+      case "IDENTIFIER":
+      case "THIS":
+      case "PRINT":
+      case "PRINTLN":
+      case "INPUT":
+        return { kind: "Variable", name: token, location: this.locationOf(token) };
+      case "!":
+      case "-":
+      case "NOT": {
+        const right = this.parsePrecedence(Precedence.UNARY);
+        return {
+          kind: "Unary",
+          operator: token,
+          right,
+          location: this.locationOf(token)
+        };
+      }
+      case "(": {
+        const expr = this.expression();
+        this.consume(")", "Expect ')' after expression.");
+        return expr;
+      }
+      case "[":
+        return this.parseArrayLiteral(token);
+      case "{":
+        return this.parseObjectLiteral(token);
+      case "FUN": {
+        const params = this.parseParamList();
+        this.consume("{", "Expect '{' before lambda body.");
+        const body = this.blockStatement();
+        return {
+          kind: "Function",
+          params,
+          body,
+          location: this.locationOf(token)
+        };
+      }
+      default:
+        throw this.errorAt(token, "Expect expression.");
+    }
+  }
+
+  private parseInfix(left: Expression, operator: Token, precedence: Precedence): Expression {
+    switch (operator.type) {
+      case "=":
+      case "+=":
+      case "-=":
+      case "*=":
+      case "/=": {
+        // Right-associative assignment.
+        const value = this.parsePrecedence(Precedence.ASSIGNMENT);
+        if (left.kind === "Variable") {
+          return {
+            kind: "Assignment",
+            name: left.name,
+            object: null,
+            property: null,
+            computed: false,
+            operator,
+            value,
+            location: left.location
+          };
         }
+        if (left.kind === "Member") {
+          return {
+            kind: "Assignment",
+            name: null,
+            object: left.object,
+            property: left.property,
+            computed: left.computed,
+            operator,
+            value,
+            location: left.location
+          };
+        }
+        throw this.errorAt(operator, "Invalid assignment target.");
+      }
+      case "..": {
+        // Non-associative range operator: parses tighter than comparison, looser than +/-.
+        const end = this.parsePrecedence(precedence + 1);
         return {
-          kind: "Assignment",
-          name: expr.name,
-          object: null,
-          property: null,
-          computed: false,
-          value: assigned,
-          location: {
-            line: expr.location.line,
-            column: expr.location.column
-          }
+          kind: "Range",
+          start: left,
+          end,
+          location: this.locationOf(operator)
         };
       }
-
-      if (expr.kind === "Member") {
-        return {
-          kind: "Assignment",
-          name: null,
-          object: expr.object,
-          property: expr.property,
-          computed: expr.computed,
-          value,
-          location: {
-            line: expr.location.line,
-            column: expr.location.column
-          }
-        };
+      case "**": {
+        // Right-associative exponentiation.
+        const right = this.parsePrecedence(precedence);
+        return this.binary(left, operator, right);
       }
-
-      this.errorAt(equals, "Invalid assignment target.");
-    }
-
-    return expr;
-  }
-
-  private or(): Expression {
-    let expr = this.and();
-    while (this.match("OR")) {
-      const operator = this.previous();
-      const right = this.and();
-      expr = this.binary(expr, operator, right);
-    }
-    return expr;
-  }
-
-  private and(): Expression {
-    let expr = this.equality();
-    while (this.match("AND")) {
-      const operator = this.previous();
-      const right = this.equality();
-      expr = this.binary(expr, operator, right);
-    }
-    return expr;
-  }
-
-  private equality(): Expression {
-    let expr = this.comparison();
-    while (this.match("==", "!=")) {
-      const operator = this.previous();
-      const right = this.comparison();
-      expr = this.binary(expr, operator, right);
-    }
-    return expr;
-  }
-
-  private comparison(): Expression {
-    let expr = this.term();
-    while (this.match(">", ">=", "<", "<=")) {
-      const operator = this.previous();
-      const right = this.term();
-      expr = this.binary(expr, operator, right);
-    }
-    return expr;
-  }
-
-  private term(): Expression {
-    let expr = this.range();
-    while (this.match("-", "+")) {
-      const operator = this.previous();
-      const right = this.range();
-      expr = this.binary(expr, operator, right);
-    }
-    return expr;
-  }
-
-  // Range: start .. end (binds looser than term, tighter than assignment).
-  private range(): Expression {
-    let expr = this.factor();
-    if (this.match("..")) {
-      const operator = this.previous();
-      const right = this.factor();
-      expr = {
-        kind: "Range",
-        start: expr,
-        end: right,
-        location: this.locationOf(operator)
-      };
-    }
-    return expr;
-  }
-
-  private factor(): Expression {
-    let expr = this.unary();
-    while (this.match("*", "/", "%")) {
-      const operator = this.previous();
-      const right = this.unary();
-      expr = this.binary(expr, operator, right);
-    }
-    return expr;
-  }
-
-  private unary(): Expression {
-    if (this.match("!", "-")) {
-      const operator = this.previous();
-      const right = this.exponent();
-      return {
-        kind: "Unary",
-        operator,
-        right,
-        location: this.locationOf(operator)
-      };
-    }
-    return this.exponent();
-  }
-
-  // Exponentiation (**), right-associative, binds tighter than unary minus.
-  private exponent(): Expression {
-    let base = this.call();
-    while (this.match("**")) {
-      const operator = this.previous();
-      const exp = this.exponent();
-      base = this.binary(base, operator, exp);
-    }
-    return base;
-  }
-
-  private call(): Expression {
-    let expr = this.primary();
-
-    while (true) {
-      if (this.match("(")) {
-        expr = this.finishCall(expr);
-      } else if (this.match(".")) {
+      case "(":
+        return this.finishCall(left);
+      case ".": {
         const name = this.consume("IDENTIFIER", "Expect property name after '.'.");
-        expr = {
+        return {
           kind: "Member",
-          object: expr,
+          object: left,
           property: name,
           computed: false,
           location: this.locationOf(name)
         };
-      } else if (this.match("[")) {
+      }
+      case "[": {
         const index = this.expression();
         this.consume("]", "Expect ']' after index.");
-        expr = {
+        return {
           kind: "Member",
-          object: expr,
+          object: left,
           property: index,
           computed: true,
-          location: this.locationOf(this.previous())
+          location: this.locationOf(operator)
         };
-      } else {
-        break;
+      }
+      default: {
+        // Left-associative binary operator.
+        const right = this.parsePrecedence(precedence + 1);
+        return this.binary(left, operator, right);
       }
     }
+  }
 
-    return expr;
+  private parseArrayLiteral(openBracket: Token): Expression {
+    const elements: Expression[] = [];
+    if (!this.check("]")) {
+      do {
+        if (this.check("]")) break;
+        elements.push(this.expression());
+      } while (this.match(","));
+    }
+    this.consume("]", "Expect ']' after array elements.");
+    return {
+      kind: "Array",
+      elements,
+      location: this.locationOf(openBracket)
+    };
+  }
+
+  private parseObjectLiteral(openBrace: Token): Expression {
+    const properties: ObjectProperty[] = [];
+    if (!this.check("}")) {
+      do {
+        if (this.check("}")) break;
+        let key: Token;
+        if (this.check("IDENTIFIER") || this.check("STRING")) {
+          key = this.advance();
+        } else {
+          throw this.errorAtCurrent("Expect property name.");
+        }
+        this.consume(":", "Expect ':' after property name.");
+        const value = this.expression();
+        properties.push({ name: key.lexeme, value });
+      } while (this.match(","));
+    }
+    this.consume("}", "Expect '}' after object.");
+    return {
+      kind: "Object",
+      properties,
+      location: this.locationOf(openBrace)
+    };
   }
 
   private finishCall(callee: Expression): CallExpression {
     const args: Expression[] = [];
     if (!this.check(")")) {
       do {
-        if (args.length >= 8) {
-          this.errorAtCurrent("Cannot have more than 8 arguments.");
+        if (this.check(")")) break;
+        if (args.length >= MAX_PARAMS) {
+          throw this.errorAtCurrent(`Cannot have more than ${MAX_PARAMS} arguments.`);
         }
         args.push(this.expression());
       } while (this.match(","));
@@ -500,11 +586,7 @@ export class Parser {
     };
   }
 
-  private binary(
-    left: Expression,
-    operator: Token,
-    right: Expression
-  ): BinaryExpression {
+  private binary(left: Expression, operator: Token, right: Expression): BinaryExpression {
     return {
       kind: "Binary",
       left,
@@ -512,96 +594,6 @@ export class Parser {
       right,
       location: this.locationOf(operator)
     };
-  }
-
-  private primary(): Expression {
-    if (this.match("FALSE")) {
-      return { kind: "Literal", value: false, location: this.locationOf(this.previous()) };
-    }
-    if (this.match("TRUE")) {
-      return { kind: "Literal", value: true, location: this.locationOf(this.previous()) };
-    }
-    if (this.match("NULL")) {
-      return { kind: "Literal", value: null, location: this.locationOf(this.previous()) };
-    }
-
-    if (this.match("NUMBER", "STRING")) {
-      const previous = this.previous();
-      return {
-        kind: "Literal",
-        value: previous.type === "NUMBER" ? Number(previous.lexeme) : previous.lexeme,
-        location: this.locationOf(previous)
-      };
-    }
-
-    if (this.match("IDENTIFIER", "THIS", "PRINT", "PRINTLN", "INPUT")) {
-      return {
-        kind: "Variable",
-        name: this.previous(),
-        location: this.locationOf(this.previous())
-      };
-    }
-
-    if (this.match("(")) {
-      const expr = this.expression();
-      this.consume(")", "Expect ')' after expression.");
-      return expr;
-    }
-
-    if (this.match("[")) {
-      const elements: Expression[] = [];
-      if (!this.check("]")) {
-        do {
-          elements.push(this.expression());
-        } while (this.match(","));
-      }
-      this.consume("]", "Expect ']' after array elements.");
-      return {
-        kind: "Array",
-        elements,
-        location: this.locationOf(this.previous())
-      };
-    }
-
-    if (this.match("{")) {
-      const properties: ObjectProperty[] = [];
-      if (!this.check("}")) {
-        do {
-          const key = this.consume("IDENTIFIER", "Expect property name.");
-          this.consume(":", "Expect ':' after property name.");
-          const value = this.expression();
-          properties.push({ name: key.lexeme, value });
-        } while (this.match(","));
-      }
-      this.consume("}", "Expect '}' after object.");
-      return {
-        kind: "Object",
-        properties,
-        location: this.locationOf(this.previous())
-      };
-    }
-
-    if (this.match("FUN")) {
-      // Lambda: fun(params) { block }
-      this.consume("(", "Expect '(' after 'fun'.");
-      const params: Token[] = [];
-      if (!this.check(")")) {
-        do {
-          params.push(this.consume("IDENTIFIER", "Expect parameter name."));
-        } while (this.match(","));
-      }
-      this.consume(")", "Expect ')' after parameters.");
-      this.consume("{", "Expect '{' before lambda body.");
-      const body = this.blockStatement();
-      return {
-        kind: "Function",
-        params,
-        body,
-        location: this.locationOf(this.previous())
-      };
-    }
-
-    throw this.errorAtCurrent("Expect expression.");
   }
 
   /* ------------------------------------------------------------------ */
@@ -650,12 +642,11 @@ export class Parser {
   }
 
   private errorAt(token: Token, message: string): ParseError {
-    this.hadError = true;
     return new ParseError(message, token.line, token.column, token.lexeme);
   }
 
   private synchronize(): void {
-    this.advance();
+    if (!this.isAtEnd()) this.advance();
     while (!this.isAtEnd()) {
       if (this.previous().type === ";") return;
       switch (this.peek().type) {
@@ -666,6 +657,9 @@ export class Parser {
         case "FOR":
         case "IF":
         case "WHILE":
+        case "TRY":
+        case "THROW":
+        case "IMPORT":
         case "PRINT":
         case "PRINTLN":
         case "RETURN":

@@ -6,14 +6,15 @@
 export const enum Precedence {
   NONE = 0,
   ASSIGNMENT = 1,
-  RANGE = 2,
-  OR = 3,
-  AND = 4,
-  EQUALITY = 5,
-  COMPARISON = 6,
+  OR = 2,
+  AND = 3,
+  EQUALITY = 4,
+  COMPARISON = 5,
+  RANGE = 6,
   TERM = 7,
   FACTOR = 8,
   UNARY = 9,
-  CALL = 10,
-  PRIMARY = 11
+  EXPONENT = 10,
+  CALL = 11,
+  PRIMARY = 12
 }
