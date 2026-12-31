@@ -75,12 +75,12 @@ const timelineItems: TimelineItem[] = [
   },
   {
     label: "v0.1.0 · Current",
-    title: "Pre-release Stabilization & Packaging",
+    title: "GitHub Pre-release & npm CLI Package Published",
     description:
-      "Preparing canonical pnpm lockfile refresh, ESLint/TS compatibility updates, coverage setup, .vsix packaging, and initial Changesets release.",
+      "Published GitHub Pre-release v0.1.0 (with standalone su CLI tarball + SHA-256 checksum) and live npm package su-lang@0.1.0. Next up: CI lint/coverage cleanup and .vsix packaging.",
     status: "active",
-    badge: "Unreleased",
-    code: "$ pnpm changeset add\n$ pnpm release:dry-run"
+    badge: "Pre-release",
+    code: "$ npm install -g su-lang\n$ su --version"
   },
   {
     label: "Future Infrastructure",
@@ -100,8 +100,8 @@ const timelineItems: TimelineItem[] = [
   <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
     <div class="mb-8" data-reveal>
       <div class="flex flex-wrap items-center gap-2 mb-3">
-        <Badge variant="default">v0.1.0 &middot; Unreleased</Badge>
-        <Badge variant="outline">Changesets</Badge>
+        <Badge variant="default">v0.1.0 &middot; Pre-release</Badge>
+        <Badge variant="outline">npm: su-lang@0.1.0</Badge>
       </div>
       <h1 class="text-3xl sm:text-4xl font-bold text-white mb-3">Changelog &amp; Timeline</h1>
       <p class="text-slate-400 leading-relaxed max-w-2xl">
@@ -110,7 +110,7 @@ const timelineItems: TimelineItem[] = [
     </div>
 
     <Alert variant="info" title="No fabricated release history" class="mb-8">
-      Only actual completed implementation work, the current unreleased <code class="font-mono text-su-400">v0.1.0</code> branch, and planned future roadmap items are listed below.
+      Only actual completed implementation work, the published <code class="font-mono text-su-400">v0.1.0</code> pre-release (GitHub &amp; npm), and planned future roadmap items are listed below.
     </Alert>
 
     <Separator class="mb-10" />

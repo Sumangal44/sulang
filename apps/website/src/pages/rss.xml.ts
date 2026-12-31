@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: "SuLang Blog",
     description: "Updates and articles about SuLang, a modern programming language.",
-    site: context.site ?? "https://sulang.dev",
+    site: context.site ?? "https://sulang.netlify.app",
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.description,

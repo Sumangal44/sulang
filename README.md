@@ -282,8 +282,8 @@ sulang/
 
 ## Documentation
 
-- Website: https://sulang.dev (Astro)
-- Documentation: https://docs.sulang.dev (VitePress)
+- Website: https://sulang.netlify.app (Astro)
+- Documentation: [apps/docs](./apps/docs) (VitePress)
 
 ## Contributing
 

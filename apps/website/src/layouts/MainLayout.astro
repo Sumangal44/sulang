@@ -15,8 +15,8 @@ const {
   ogImage = "/og-image.png"
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? "https://sulang.dev");
-const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? "https://sulang.netlify.app");
+const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.netlify.app");
 ---
 
 <!DOCTYPE html>
@@ -127,6 +127,13 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
         }
       });
 
+      type ViewTransitionLike = {
+        ready: Promise<void>;
+        finished: Promise<void>;
+        skipTransition?: () => void;
+      };
+      let activeVT: ViewTransitionLike | null = null;
+
       document.addEventListener("click", (event) => {
         const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
           "[data-theme-mode]"
@@ -143,8 +150,15 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
           "function";
 
         if (!supportsVT || prefersReduced || prevResolved === nextResolved) {
+          activeVT?.skipTransition?.();
+          activeVT = null;
           applyThemePref(mode);
           return;
+        }
+
+        if (activeVT) {
+          activeVT.skipTransition?.();
+          activeVT = null;
         }
 
         const rect = btn.getBoundingClientRect();
@@ -157,27 +171,36 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
 
         const vt = (
           document as Document & {
-            startViewTransition: (cb: () => void) => { ready: Promise<void> };
+            startViewTransition: (cb: () => void) => ViewTransitionLike;
           }
         ).startViewTransition(() => {
           applyThemePref(mode);
         });
+        activeVT = vt;
 
-        vt.ready.then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${maxRadius}px at ${x}px ${y}px)`
-              ]
-            },
-            {
-              duration: 500,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              pseudoElement: "::view-transition-new(root)"
-            }
-          );
+        vt.finished.finally(() => {
+          if (activeVT === vt) activeVT = null;
         });
+
+        vt.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${maxRadius}px at ${x}px ${y}px)`
+                ]
+              },
+              {
+                duration: 500,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)"
+              }
+            );
+          })
+          .catch(() => {
+            // Transition was skipped by a rapid subsequent click.
+          });
       });
 
       // 2D Scroll-reveal observer

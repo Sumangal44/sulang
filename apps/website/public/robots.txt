@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sulang.dev/sitemap-index.xml
+Sitemap: https://sulang.netlify.app/sitemap-index.xml

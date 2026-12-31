@@ -13,7 +13,7 @@ const suGrammar = JSON.parse(
 
 export default defineConfig({
   integrations: [tailwind(), sitemap()],
-  site: "https://sulang.dev",
+  site: "https://sulang.netlify.app",
   outDir: "dist",
   markdown: {
     shikiConfig: {
