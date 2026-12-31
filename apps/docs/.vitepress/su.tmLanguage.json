@@ -1,0 +1,55 @@
+{
+  "name": "SuLang",
+  "scopeName": "source.su",
+  "fileTypes": ["su"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#constants" },
+    { "include": "#builtins" },
+    { "include": "#operators" },
+    { "include": "#functions" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.su", "match": "//.*$" },
+        { "name": "comment.block.su", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.su",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.su", "match": "\\\\." }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.su",
+      "match": "\\b[0-9]+(\\.[0-9]+)?\\b"
+    },
+    "keywords": {
+      "name": "keyword.control.su",
+      "match": "\\b(if|else|for|in|while|break|continue|fun|return|class|this|let|const|try|catch|throw|import|from|and|or|not)\\b"
+    },
+    "constants": {
+      "name": "constant.language.su",
+      "match": "\\b(true|false|null)\\b"
+    },
+    "builtins": {
+      "name": "support.function.builtin.su",
+      "match": "\\b(print|println|input)\\b"
+    },
+    "operators": {
+      "name": "keyword.operator.su",
+      "match": "(\\*\\*|\\+=|-=|\\*=|/=|==|!=|<=|>=|\\.\\.|[+\\-*/%=<>!])"
+    },
+    "functions": {
+      "name": "entity.name.function.su",
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()"
+    }
+  }
+}

@@ -1,22 +1,17 @@
 # Architecture
 
-```
+```text
 Source code
     ↓
-Lexer
+Lexer (tokens)
     ↓
-Token stream
+Parser (recursive descent + Pratt expressions -> AST)
     ↓
-Parser
+Semantic analysis (scope resolution, const & control-flow checks)
     ↓
-AST
-    ↓
-Semantic analysis
-    ↓
-Interpreter
+Interpreter (tree-walking, call depth & step limits)
     ↓
 Runtime → output
 ```
 
-Packages: `@su-lang/lexer`, `@su-lang/ast`, `@su-lang/parser`, `@su-lang/runtime`,
-`@su-lang/stdlib`, `@su-lang/core`, `@su-lang/cli`.
+Packages: `@su-lang/lexer`, `@su-lang/ast`, `@su-lang/parser`, `@su-lang/runtime`, `@su-lang/stdlib`, `@su-lang/core`, `@su-lang/cli`, `@su-lang/playground`.

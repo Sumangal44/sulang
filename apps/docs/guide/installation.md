@@ -23,7 +23,7 @@ yarn global add su-lang
 Clone the repository and build with pnpm:
 
 ```bash
-git clone https://github.com/sulang/sulang.git
+git clone https://github.com/Sumangal44/sulang.git
 cd sulang
 pnpm install
 pnpm build

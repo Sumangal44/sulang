@@ -1,7 +1,8 @@
 import rss from "@astrojs/rss";
+import type { APIContext } from "astro";
 import { getCollection } from "astro:content";
 
-export async function GET(context: any) {
+export async function GET(context: APIContext) {
   const posts = await getCollection("blog");
   posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
@@ -13,8 +14,7 @@ export async function GET(context: any) {
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.pubDate,
-      link: `/blog/${post.slug}/`,
-      ...(post.data.heroImage && { content: `<img src="${post.data.heroImage}" />` })
+      link: `/blog/${post.slug}/`
     })),
     customData: `<language>en-us</language>`
   });

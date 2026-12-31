@@ -1,37 +1,265 @@
 ---
 import Layout from "../layouts/MainLayout.astro";
-import CodeWindow from "../components/CodeWindow.astro";
+import { PLAYGROUND_EXAMPLES } from "@su-lang/playground";
 ---
 
-<Layout title="Playground — SuLang">
-  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-3xl font-bold text-white mb-6">Playground</h1>
-    <p class="text-slate-400 mb-8 leading-relaxed">
-      Experiment with SuLang in your browser. The playground runs the real SuLang
-      interpreter compiled for the browser — no <code>eval()</code>, no server-side
-      execution.
-    </p>
+<Layout
+  title="Playground — SuLang"
+  description="Run SuLang programs directly in your browser using the real tree-walking interpreter."
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-6">
+      <h1 class="text-3xl font-bold text-white mb-2">SuLang Playground</h1>
+      <p class="text-slate-400 leading-relaxed max-w-3xl">
+        Runs the real SuLang lexer, Pratt parser, semantic analyzer, and tree-walking interpreter
+        directly in your browser. Zero <code>eval()</code>, no server execution, and no filesystem
+        access (<code>stdlib/file</code> is disabled for safety).
+      </p>
+    </div>
 
-    <div class="rounded-xl border border-slate-800 bg-slate-950 p-6 shadow-xl">
-      <div class="flex items-center justify-between mb-4">
-        <span class="text-sm font-medium text-slate-300">Playground</span>
-        <div class="flex gap-2">
-          <button class="px-3 py-1 rounded text-xs text-slate-400 hover:text-white">Run</button>
-          <button class="px-3 py-1 rounded text-xs text-slate-400 hover:text-white">Reset</button>
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-t-xl border border-slate-800 bg-slate-900 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <label for="example-select" class="text-xs font-medium text-slate-400">Example:</label>
+        <select
+          id="example-select"
+          class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-200 focus:border-su-500 focus:outline-none"
+        >
+          {PLAYGROUND_EXAMPLES.map((ex) => (
+            <option value={ex.id}>{ex.title}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="btn-run"
+          type="button"
+          class="px-4 py-1.5 rounded-lg bg-su-500 hover:bg-su-400 text-white text-sm font-semibold transition"
+        >
+          Run (Ctrl+Enter)
+        </button>
+        <button
+          id="btn-reset"
+          type="button"
+          class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 text-sm transition"
+        >
+          Reset
+        </button>
+        <button
+          id="btn-copy"
+          type="button"
+          class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-slate-500 text-slate-300 text-sm transition"
+        >
+          Copy
+        </button>
+        <button
+          id="btn-share"
+          type="button"
+          class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-su-500 text-su-400 text-sm transition"
+        >
+          Share
+        </button>
+      </div>
+    </div>
+
+    <!-- Main editor + panels -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 border-x border-b border-slate-800 rounded-b-xl overflow-hidden bg-slate-950">
+      <!-- Editor column -->
+      <div class="relative flex border-b lg:border-b-0 lg:border-r border-slate-800 min-h-[380px] max-h-[560px]">
+        <pre
+          id="line-numbers"
+          aria-hidden="true"
+          class="select-none shrink-0 w-11 py-4 pr-2 text-right font-mono text-sm leading-6 text-slate-500 bg-slate-900/60 overflow-hidden"
+        >1</pre>
+        <div class="relative flex-1 overflow-hidden">
+          <pre
+            id="highlight-layer"
+            aria-hidden="true"
+            class="absolute inset-0 m-0 p-4 font-mono text-sm leading-6 whitespace-pre overflow-auto pointer-events-none"
+          ></pre>
+          <textarea
+            id="code-input"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            aria-label="SuLang source code editor"
+            class="relative z-10 w-full h-full min-h-[380px] resize-none p-4 font-mono text-sm leading-6 bg-transparent text-transparent caret-su-400 focus:outline-none overflow-auto whitespace-pre"
+          >{PLAYGROUND_EXAMPLES[0].code}</textarea>
         </div>
       </div>
-      <CodeWindow code='print("Hello from the playground!")' />
-      <div class="mt-4 rounded-lg border border-slate-800 bg-slate-900 p-4 font-mono text-sm text-slate-400">
-        Output will appear here.
+
+      <!-- Output / Errors column -->
+      <div class="flex flex-col min-h-[380px] max-h-[560px]">
+        <div class="flex items-center justify-between px-4 py-2 border-b border-slate-800 bg-slate-900/70">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Output</span>
+          <span id="run-stats" class="text-xs font-mono text-slate-500">Ready</span>
+        </div>
+        <pre
+          id="output-panel"
+          class="flex-1 p-4 font-mono text-sm text-slate-200 whitespace-pre-wrap overflow-auto"
+        >Click "Run" to execute your SuLang program.</pre>
+
+        <div id="error-container" class="hidden border-t border-red-900/60 bg-red-950/30">
+          <div class="px-4 py-1.5 border-b border-red-900/40 text-xs font-semibold uppercase tracking-wider text-red-400">
+            Errors
+          </div>
+          <pre
+            id="error-panel"
+            class="p-4 font-mono text-xs text-red-300 whitespace-pre-wrap overflow-auto max-h-40"
+          ></pre>
+        </div>
       </div>
     </div>
 
-    <div class="mt-12">
-      <h2 class="text-xl font-bold text-white mb-4">Try these examples</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <CodeWindow code='let name = input("What is your name? ")\nprint("Hello " + name)' showControls={false} />
-        <CodeWindow code='fun fact(n) {\n    if n <= 1 { return 1 }\n    return n * fact(n - 1)\n}\nprint(fact(5))' showControls={false} />
-      </div>
-    </div>
+    <p id="status-toast" class="mt-3 text-xs text-su-400 h-4" role="status" aria-live="polite"></p>
   </div>
+
+  <script>
+    import {
+      runPlayground,
+      PLAYGROUND_EXAMPLES,
+      highlightSuLang,
+      encodeSnippet,
+      decodeSnippet
+    } from "@su-lang/playground";
+
+    const selectEl = document.getElementById("example-select") as HTMLSelectElement;
+    const inputEl = document.getElementById("code-input") as HTMLTextAreaElement;
+    const highlightEl = document.getElementById("highlight-layer") as HTMLPreElement;
+    const lineNumsEl = document.getElementById("line-numbers") as HTMLPreElement;
+    const outputEl = document.getElementById("output-panel") as HTMLPreElement;
+    const errorBox = document.getElementById("error-container") as HTMLDivElement;
+    const errorEl = document.getElementById("error-panel") as HTMLPreElement;
+    const statsEl = document.getElementById("run-stats") as HTMLSpanElement;
+    const toastEl = document.getElementById("status-toast") as HTMLParagraphElement;
+    const runBtn = document.getElementById("btn-run") as HTMLButtonElement;
+    const resetBtn = document.getElementById("btn-reset") as HTMLButtonElement;
+    const copyBtn = document.getElementById("btn-copy") as HTMLButtonElement;
+    const shareBtn = document.getElementById("btn-share") as HTMLButtonElement;
+
+    const showToast = (msg: string) => {
+      toastEl.textContent = msg;
+      setTimeout(() => {
+        if (toastEl.textContent === msg) toastEl.textContent = "";
+      }, 2400);
+    };
+
+    const syncHighlight = () => {
+      const code = inputEl.value;
+      // Add trailing newline so the highlighted overlay matches textarea height.
+      highlightEl.innerHTML = highlightSuLang(code) + (code.endsWith("\n") ? " " : "\n");
+      const count = code.split("\n").length;
+      lineNumsEl.textContent = Array.from({ length: count }, (_, i) => String(i + 1)).join("\n");
+    };
+
+    const syncScroll = () => {
+      highlightEl.scrollTop = inputEl.scrollTop;
+      highlightEl.scrollLeft = inputEl.scrollLeft;
+      lineNumsEl.scrollTop = inputEl.scrollTop;
+    };
+
+    const execute = () => {
+      const result = runPlayground(inputEl.value, {
+        input: (prompt) => window.prompt(prompt) ?? ""
+      });
+      statsEl.textContent = `${result.tokenCount} tokens · ${result.durationMs.toFixed(1)} ms`;
+
+      if (result.output.length > 0) {
+        outputEl.textContent = result.output;
+      } else if (result.ok && result.lastValue !== null) {
+        outputEl.textContent = result.lastValue;
+      } else if (result.ok) {
+        outputEl.textContent = "(no output)";
+      } else {
+        outputEl.textContent = "";
+      }
+
+      if (result.errors.length > 0) {
+        errorBox.classList.remove("hidden");
+        errorEl.textContent = result.errors
+          .map((e) => `[${e.phase} error] line ${e.line}:${e.column}: ${e.message}`)
+          .join("\n");
+      } else {
+        errorBox.classList.add("hidden");
+        errorEl.textContent = "";
+      }
+    };
+
+    // Load shared snippet from URL hash if present.
+    if (window.location.hash.startsWith("#code=")) {
+      const payload = window.location.hash.slice("#code=".length);
+      const decoded = decodeSnippet(payload);
+      if (decoded.ok) {
+        inputEl.value = decoded.code;
+        showToast("Loaded shared snippet from URL.");
+      } else {
+        showToast(decoded.error);
+      }
+    }
+
+    syncHighlight();
+
+    inputEl.addEventListener("input", syncHighlight);
+    inputEl.addEventListener("scroll", syncScroll);
+    inputEl.addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+        event.preventDefault();
+        execute();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        const start = inputEl.selectionStart;
+        const end = inputEl.selectionEnd;
+        inputEl.value = inputEl.value.slice(0, start) + "    " + inputEl.value.slice(end);
+        inputEl.selectionStart = inputEl.selectionEnd = start + 4;
+        syncHighlight();
+      }
+    });
+
+    selectEl.addEventListener("change", () => {
+      const example = PLAYGROUND_EXAMPLES.find((e) => e.id === selectEl.value);
+      if (example) {
+        inputEl.value = example.code;
+        syncHighlight();
+        execute();
+      }
+    });
+
+    runBtn.addEventListener("click", execute);
+
+    resetBtn.addEventListener("click", () => {
+      const example = PLAYGROUND_EXAMPLES.find((e) => e.id === selectEl.value) ?? PLAYGROUND_EXAMPLES[0];
+      inputEl.value = example.code;
+      syncHighlight();
+      outputEl.textContent = 'Click "Run" to execute your SuLang program.';
+      errorBox.classList.add("hidden");
+      errorEl.textContent = "";
+      statsEl.textContent = "Ready";
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(inputEl.value);
+        showToast("Copied code to clipboard.");
+      } catch {
+        showToast("Clipboard permission unavailable.");
+      }
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      const encoded = encodeSnippet(inputEl.value);
+      if (!encoded.ok) {
+        showToast(encoded.error);
+        return;
+      }
+      const shareUrl = `${window.location.origin}${window.location.pathname}#code=${encoded.encoded}`;
+      window.history.replaceState(null, "", `#code=${encoded.encoded}`);
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("Shareable URL copied to clipboard.");
+      } catch {
+        showToast("Updated URL hash with snippet.");
+      }
+    });
+  </script>
 </Layout>

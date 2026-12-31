@@ -1,17 +1,17 @@
 ---
 title: "Introducing SuLang"
 description: "A first look at SuLang, a modern, simple and extensible programming language."
-pubDate: 2026-01-01
-tags: ["announcement", "release"]
+pubDate: 2026-12-31
+tags: ["announcement", "language"]
 ---
 
 # Introducing SuLang
 
-Today we're introducing SuLang, a modern, simple and extensible programming language built with TypeScript and JavaScript.
+Today we're sharing SuLang, a modern, simple and extensible programming language built with TypeScript and JavaScript.
 
 ## What is SuLang?
 
-SuLang is a general-purpose programming language with a clean, readable syntax and a tree-walking interpreter. It's designed to be easy to learn and pleasant to use.
+SuLang is a dynamically typed language powered by a real lexer, Pratt expression parser, static semantic analyzer, and tree-walking interpreter. It never uses `eval()` or `Function()`.
 
 ```su
 print("Hello, World!")
@@ -20,18 +20,19 @@ let name = input("What is your name? ")
 println("Hello " + name)
 ```
 
-## Getting started
+## Error handling and modules
 
-Install SuLang with your preferred package manager:
+```su
+import math from "stdlib/math"
 
-```bash
-npm install -g su-lang
+try {
+    println(math.sqrt(25))
+    println(10 / 0)
+} catch error {
+    println("Caught:", error.message)
+}
 ```
 
-Then run your first program:
+## Try it out
 
-```bash
-su hello.su
-```
-
-We hope you enjoy building with SuLang!
+Run SuLang locally with the `su` CLI or experiment directly in the [browser playground](/playground).

@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitepress";
+
+const suGrammar = JSON.parse(
+  readFileSync(new URL("./su.tmLanguage.json", import.meta.url), "utf8")
+);
 
 export default defineConfig({
   title: "SuLang Documentation",
@@ -12,12 +17,22 @@ export default defineConfig({
     ["link", { rel: "icon", type: "image/svg+xml", href: "/logo.svg" }]
   ],
 
+  markdown: {
+    languages: [
+      {
+        ...suGrammar,
+        aliases: ["sulang"]
+      }
+    ]
+  },
+
   themeConfig: {
     logo: "/logo.svg",
-    socialLinks: [{ icon: "github", link: "https://github.com/sulang/sulang" }],
+    socialLinks: [{ icon: "github", link: "https://github.com/Sumangal44/sulang" }],
+    outline: [2, 3],
 
     editLink: {
-      pattern: "https://github.com/sulang/sulang/edit/main/apps/docs/:path",
+      pattern: "https://github.com/Sumangal44/sulang/edit/main/apps/docs/:path",
       text: "Edit this page on GitHub"
     },
 
@@ -131,9 +146,10 @@ export default defineConfig({
 
     nav: [
       { text: "Guide", link: "/guide/introduction" },
+      { text: "Language", link: "/language/syntax" },
       { text: "CLI", link: "/cli/commands" },
       { text: "Standard Library", link: "/advanced/standard-library" },
-      { text: "Website", link: "https://sulang.dev" }
+      { text: "Contributing", link: "/contributing/development-setup" }
     ]
   }
 });

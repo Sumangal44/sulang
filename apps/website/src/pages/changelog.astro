@@ -3,18 +3,25 @@ import Layout from "../layouts/MainLayout.astro";
 import ReleaseCard from "../components/ReleaseCard.astro";
 ---
 
-<Layout title="Changelog — SuLang">
+<Layout title="Changelog — SuLang" description="Release history and pending changes for SuLang.">
   <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-3xl font-bold text-white mb-8">Changelog</h1>
-    <ReleaseCard version="0.1.0" date="January 1, 2026" highlights={[
-      "Initial release",
-      "Tree-walking interpreter",
-      "Standard library (console, math, string, array, object, json, file, time)",
-      "CLI and REPL",
-      "Astro website and VitePress documentation"
-    ]} />
-    <p class="mt-8 text-slate-500">
-      Detailed release notes are generated from Changesets and published with each release.
+    <h1 class="text-3xl font-bold text-white mb-4">Changelog</h1>
+    <p class="text-slate-400 mb-8 leading-relaxed">
+      SuLang follows Semantic Versioning and generates release metadata from Changesets.
+      No fabricated release history is listed here.
     </p>
+    <ReleaseCard
+      version="0.1.0"
+      date="Unreleased (development)"
+      highlights={[
+        "Lexer with try/catch/throw, escapes, nested block comments and start-token error locations",
+        "Table-driven Pratt parser with not, right-associative **, compound member assignments and try/catch/throw",
+        "Static semantic analyzer checking scopes, duplicates, constants and control-flow placement",
+        "Modular tree-walking interpreter with runtime safety limits (maxSteps, maxCallDepth, maxRangeSize)",
+        "Browser-safe standard library (console, math, string, array, object, json, file, time)",
+        "CLI (su) with --allow-fs / --fs-root permission gating and interactive REPL",
+        "Real browser playground, Astro website and VitePress documentation"
+      ]}
+    />
   </div>
 </Layout>

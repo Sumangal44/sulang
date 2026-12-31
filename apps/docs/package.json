@@ -1,6 +1,7 @@
 {
   "name": "@su-lang/docs",
   "private": true,
+  "type": "module",
   "version": "0.1.0",
   "description": "Official SuLang documentation (VitePress).",
   "scripts": {
