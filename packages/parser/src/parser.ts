@@ -189,8 +189,6 @@ export class Parser {
     if (this.match("IF")) return this.ifStatement();
     if (this.match("WHILE")) return this.whileStatement();
     if (this.match("FOR")) return this.forStatement();
-    if (this.match("PRINT", "PRINTLN")) return this.printStatement();
-    if (this.match("INPUT")) return this.inputStatement();
     if (this.match("RETURN")) return this.returnStatement();
     if (this.match("BREAK")) {
       this.match(";");
@@ -260,50 +258,6 @@ export class Parser {
       iterable,
       body,
       location: this.locationOf(this.previous())
-    };
-  }
-
-  private printStatement(): ExpressionStatement {
-    const isLn = this.previous().type === "PRINTLN";
-    const value = this.expression();
-    this.match(";");
-    return {
-      kind: "Expression",
-      expression: {
-        kind: "Call",
-        callee: {
-          kind: "Variable",
-          name: {
-            type: "IDENTIFIER",
-            lexeme: isLn ? "println" : "print",
-            line: 0,
-            column: 0
-          },
-          location: { line: 0, column: 0 }
-        },
-        arguments: [value],
-        location: { line: 0, column: 0 }
-      },
-      location: { line: 0, column: 0 }
-    };
-  }
-
-  private inputStatement(): ExpressionStatement {
-    const value = this.expression();
-    this.match(";");
-    return {
-      kind: "Expression",
-      expression: {
-        kind: "Call",
-        callee: {
-          kind: "Variable",
-          name: { type: "IDENTIFIER", lexeme: "input", line: 0, column: 0 },
-          location: { line: 0, column: 0 }
-        },
-        arguments: [value],
-        location: { line: 0, column: 0 }
-      },
-      location: { line: 0, column: 0 }
     };
   }
 
@@ -569,7 +523,7 @@ export class Parser {
       };
     }
 
-    if (this.match("IDENTIFIER", "THIS")) {
+    if (this.match("IDENTIFIER", "THIS", "PRINT", "PRINTLN", "INPUT")) {
       return {
         kind: "Variable",
         name: this.previous(),
