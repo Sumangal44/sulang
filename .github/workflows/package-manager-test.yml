@@ -28,8 +28,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
       - run: pnpm build
+      - run: pnpm test
 
   npm:
     name: npm (no competing lockfile committed)
@@ -40,8 +40,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-package-lock
-      - run: npm run test
       - run: npm run build
+      - run: npm run test
 
   bun:
     name: Bun (no competing lockfile committed)
@@ -50,18 +50,23 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - run: bun install --no-save
-      - run: bun run test
       - run: bun run build
+      - run: bun run test
 
   yarn:
     name: Yarn (no competing lockfile committed)
     runs-on: ubuntu-latest
+    env:
+      COREPACK_ENABLE_STRICT: "0"
+      YARN_NODE_LINKER: node-modules
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.packageManager;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
       - run: corepack enable
+      - run: corepack prepare yarn@stable --activate
       - run: yarn install --no-immutable
-      - run: yarn test
       - run: yarn build
+      - run: yarn test
