@@ -122,6 +122,7 @@ export class Parser {
     this.consume(")", "Expect ')' after parameters.");
     this.consume("{", "Expect '{' before function body.");
     const body = this.blockStatement();
+    this.match(";");
 
     return {
       kind: "FunDecl",
@@ -152,6 +153,7 @@ export class Parser {
       methods.push({ name: methodName, params, body });
     }
     this.consume("}", "Expect '}' after class body.");
+    this.match(";");
 
     return {
       kind: "ClassDecl",
