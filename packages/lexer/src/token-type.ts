@@ -19,6 +19,7 @@ export type TokenType =
   | "IF" | "ELSE" | "FOR" | "WHILE" | "IN" | "BREAK" | "CONTINUE"
   | "FUN" | "RETURN" | "CLASS" | "THIS" | "LET" | "CONST"
   | "TRUE" | "FALSE" | "NULL"
+  | "TRY" | "CATCH" | "THROW"
   | "IMPORT" | "FROM" | "INPUT" | "PRINT" | "PRINTLN"
   // End of file / errors.
   | "EOF" | "ERROR";

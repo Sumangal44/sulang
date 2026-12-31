@@ -17,6 +17,8 @@ export type Statement =
   | ReturnStatement
   | ClassDeclaration
   | ImportStatement
+  | TryStatement
+  | ThrowStatement
   | BreakStatement
   | ContinueStatement;
 
@@ -99,6 +101,20 @@ export interface ImportStatement {
   kind: "Import";
   name: Token | null;
   module: Token;
+  location: StatementLocation;
+}
+
+export interface TryStatement {
+  kind: "Try";
+  tryBlock: BlockStatement;
+  catchParam: Token | null;
+  catchBlock: BlockStatement;
+  location: StatementLocation;
+}
+
+export interface ThrowStatement {
+  kind: "Throw";
+  value: Expression;
   location: StatementLocation;
 }
 

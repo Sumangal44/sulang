@@ -55,11 +55,13 @@ export interface VariableExpression {
 export interface AssignmentExpression {
   kind: "Assignment";
   name: Token | null;
-  // When set, this is a member assignment (obj.prop = value) rather than a
-  // plain variable assignment.
+  // When set, this is a member assignment (obj.prop = value or arr[i] = value)
+  // rather than a plain variable assignment.
   object: Expression | null;
   property: Token | Expression | null;
   computed: boolean;
+  /** Assignment operator: "=", "+=", "-=", "*=", or "/=". Defaults to "=". */
+  operator?: Token;
   value: Expression;
   location: ExpressionLocation;
 }

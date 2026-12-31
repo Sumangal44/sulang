@@ -1,8 +1,9 @@
+import type { TokenType } from "./token-type.ts";
+
 /**
  * SuLang reserved keywords mapped to their token types.
  */
-
-export const KEYWORDS: Record<string, string> = {
+export const KEYWORDS: Record<string, TokenType> = {
   and: "AND",
   or: "OR",
   not: "NOT",
@@ -22,6 +23,9 @@ export const KEYWORDS: Record<string, string> = {
   true: "TRUE",
   false: "FALSE",
   null: "NULL",
+  try: "TRY",
+  catch: "CATCH",
+  throw: "THROW",
   import: "IMPORT",
   from: "FROM",
   input: "INPUT",

@@ -28,11 +28,13 @@ export type {
   ClassDeclaration,
   ClassMethod,
   ImportStatement,
+  TryStatement,
+  ThrowStatement,
   BreakStatement,
   ContinueStatement,
-  StatementLocation,
-  locationOf
+  StatementLocation
 } from "./statements.ts";
+export { locationOf } from "./statements.ts";
 
 export type { Visitor, ExpressionVisitor, StatementVisitor } from "./visitor.ts";
 export { acceptExpression, acceptStatement } from "./visitor.ts";

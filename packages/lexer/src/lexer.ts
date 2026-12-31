@@ -135,7 +135,7 @@ export class Lexer {
         } else if (this.isAlpha(char)) {
           this.scanIdentifier();
         } else {
-          this.errorAtCurrent(`Unexpected character: ${char}`);
+          this.errorAtTokenStart(`Unexpected character: ${char}`);
         }
         break;
     }
@@ -158,7 +158,7 @@ export class Lexer {
       }
     }
     if (depth > 0) {
-      this.errorAtCurrent("Unterminated block comment.");
+      this.errorAtTokenStart("Unterminated block comment.");
     }
   }
 
@@ -178,6 +178,9 @@ export class Lexer {
           case "r":
             value.push("\r");
             break;
+          case "0":
+            value.push("\0");
+            break;
           case '"':
           case "\\":
             value.push(next);
@@ -192,7 +195,7 @@ export class Lexer {
     }
 
     if (this.isAtEnd()) {
-      this.errorAtCurrent("Unterminated string.");
+      this.errorAtTokenStart("Unterminated string.");
       return;
     }
 
@@ -223,8 +226,8 @@ export class Lexer {
     while (this.isAlphaNumeric(this.peek())) this.advance();
 
     const text = this.source.slice(this.start, this.current);
-    const type = KEYWORDS[text] ?? "IDENTIFIER";
-    this.addToken(type as TokenType, text);
+    const type: TokenType = KEYWORDS[text] ?? "IDENTIFIER";
+    this.addToken(type, text);
   }
 
   private match(expected: string): boolean {
@@ -267,6 +270,14 @@ export class Lexer {
 
   private errorAtCurrent(message: string): void {
     this.errors.push({ message, line: this.line, column: this.column });
+  }
+
+  private errorAtTokenStart(message: string): void {
+    this.errors.push({
+      message,
+      line: this.tokenStartLine,
+      column: this.tokenStartColumn
+    });
   }
 
   private isDigit(char: string): boolean {

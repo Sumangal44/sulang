@@ -61,22 +61,24 @@ export class AstPrinter {
         ]);
       case "Variable":
         return node.name.lexeme;
-      case "Assignment":
+      case "Assignment": {
+        const op = node.operator ? node.operator.lexeme : "=";
         if (node.object) {
           const prop = node.property
             ? "kind" in node.property
               ? this.stringifyExpression(node.property)
               : node.property.lexeme
             : "?";
-          return this.parenthesize("=", [
+          return this.parenthesize(op, [
             this.stringifyExpression(node.object) + "." + prop,
             this.stringifyExpression(node.value)
           ]);
         }
-        return this.parenthesize("=", [
+        return this.parenthesize(op, [
           node.name ? node.name.lexeme : "<member>",
           this.stringifyExpression(node.value)
         ]);
+      }
       case "Call":
         return this.parenthesize(
           "call",
@@ -180,6 +182,15 @@ export class AstPrinter {
           node.name ? node.name.lexeme : "default",
           `from "${node.module.lexeme}"`
         ]);
+      case "Try":
+        return this.parenthesize("try", [
+          this.stringifyStatement(node.tryBlock),
+          "catch",
+          node.catchParam ? node.catchParam.lexeme : "_",
+          this.stringifyStatement(node.catchBlock)
+        ]);
+      case "Throw":
+        return this.parenthesize("throw", [this.stringifyExpression(node.value)]);
       case "Break":
         return "break";
       case "Continue":

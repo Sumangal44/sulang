@@ -24,6 +24,8 @@ import type {
   ReturnStatement,
   ClassDeclaration,
   ImportStatement,
+  TryStatement,
+  ThrowStatement,
   BreakStatement,
   ContinueStatement,
   ClassMethod
@@ -60,6 +62,8 @@ export interface Visitor<C, R> {
   visitReturn(node: ReturnStatement, context: C): R;
   visitClassDecl(node: ClassDeclaration, context: C): R;
   visitImport(node: ImportStatement, context: C): R;
+  visitTry(node: TryStatement, context: C): R;
+  visitThrow(node: ThrowStatement, context: C): R;
   visitBreak(node: BreakStatement, context: C): R;
   visitContinue(node: ContinueStatement, context: C): R;
 }
@@ -129,6 +133,10 @@ export function acceptStatement<R, C>(
       return visitor.visitClassDecl(node, context);
     case "Import":
       return visitor.visitImport(node, context);
+    case "Try":
+      return visitor.visitTry(node, context);
+    case "Throw":
+      return visitor.visitThrow(node, context);
     case "Break":
       return visitor.visitBreak(node, context);
     case "Continue":
