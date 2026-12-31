@@ -199,6 +199,18 @@ fun checkPositive(n) {
 |---------|-------------|
 | `su hello.su` | Run a SuLang file |
 | `su run hello.su` | Run a SuLang file |
+| `su run --engine vm hello.su` | Run a SuLang file on the bytecode VM |
+| `su compile hello.su -o out.suc` | Compile to JSON-serializable bytecode |
+| `su disasm hello.su` | Print bytecode disassembly |
+| `su typecheck hello.su` | Run gradual static type inference & checking |
+| `su fmt hello.su --write` | Format a `.su` file canonically (`--check` for CI) |
+| `su lint hello.su` | Run static lint checks |
+| `su wasm math.su -o math.wasm` | Compile numeric functions to executable WebAssembly (`--wat` for text format) |
+| `su build-c fib.su -o fib.c` | Transpile numeric SuLang code to portable ANSI C99 |
+| `su build-native fib.su -o fib` | Compile numeric SuLang code to a native binary via `cc`/`clang`/`gcc` |
+| `su registry serve --port 4873` | Start the self-hostable HTTP package registry server (`--token` for auth) |
+| `su lsp` | Start the JSON-RPC 2.0 LSP stdio server |
+| `su pkg init/publish/install/list` | Manage local SHA-256 verified packages & `su.json` |
 | `su run app.su --allow-fs` | Enable `stdlib/file` restricted to the script directory |
 | `su run app.su --fs-root ./data` | Restrict `stdlib/file` to `./data` |
 | `su repl` | Start the interactive REPL |
@@ -236,6 +248,9 @@ The interpreter never uses `eval()` or `new Function()`; every language construc
 | `@su-lang/ast` | Typed AST, visitor, printer |
 | `@su-lang/parser` | Recursive descent + Pratt parser |
 | `@su-lang/runtime` | Semantic analyzer, interpreter, environments, values, functions, classes, modules |
+| `@su-lang/compiler` | Bytecode compiler, disassembler, step debugger, and stack-based virtual machine |
+| `@su-lang/tooling` | Static type checker, formatter, linter, Wasm/WAT compiler, C99/native AOT backend, local & HTTP package registry |
+| `@su-lang/lsp` | Standalone JSON-RPC 2.0 LSP stdio server |
 | `@su-lang/stdlib` | Browser-safe standard library modules |
 | `@su-lang/core` | Full language pipeline and re-exports |
 | `@su-lang/cli` | CLI and REPL (`su`) |
@@ -276,7 +291,7 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup, architecture, te
 
 ## Roadmap
 
-Future (non-v1) goals include a bytecode compiler, virtual machine, static type checker, Language Server Protocol, VS Code extension, formatter, linter, debugger and a package registry.
+All core local toolchain and backend milestones are implemented (`@su-lang/compiler`, `SuDebugger`, `@su-lang/tooling`, `@su-lang/lsp`, `sulang-vscode`, `su wasm --wat`, `su build-c`, `su build-native`, and self-hostable `su registry serve`). Future long-term infrastructure goals are a public cloud-hosted package registry deployment and a standalone dynamic-type WasmGC heap runtime (strings/objects/closures).
 
 ## License
 

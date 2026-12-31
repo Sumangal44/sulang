@@ -10,6 +10,7 @@ import {
   Terminal,
   Braces,
   ListTree,
+  Binary,
   ShieldCheck
 } from "lucide-astro";
 ---
@@ -31,7 +32,15 @@ import {
           Edit, run, and inspect tokens &amp; AST using the real SuLang interpreter in your browser.
         </p>
       </div>
-      <div class="flex items-center gap-2 text-xs text-slate-400">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+        <select
+          id="engine-select"
+          aria-label="Execution engine"
+          class="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 focus:border-su-500 focus:outline-none"
+        >
+          <option value="vm">Bytecode VM</option>
+          <option value="interpreter">Tree-Walker</option>
+        </select>
         <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80">
           <input id="autorun-toggle" type="checkbox" class="accent-orange-500 w-3.5 h-3.5" />
           <span>Auto-run</span>
@@ -147,6 +156,9 @@ import {
         <button type="button" data-mobile-pane="ast" class="flex-1 px-2 py-2 rounded-t-lg border-b-2 border-transparent text-slate-400">
           AST
         </button>
+        <button type="button" data-mobile-pane="bytecode" class="flex-1 px-2 py-2 rounded-t-lg border-b-2 border-transparent text-slate-400">
+          VM IR
+        </button>
       </div>
 
       <!-- Split workspace -->
@@ -195,6 +207,10 @@ import {
                 <ListTree class="w-3.5 h-3.5" />
                 AST
               </button>
+              <button type="button" data-inspector-tab="bytecode" class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white">
+                <Binary class="w-3.5 h-3.5" />
+                Bytecode
+              </button>
             </div>
             <span id="error-badge" class="hidden px-2 py-0.5 rounded-full bg-red-950/30 border border-red-900/60 text-[11px] font-mono text-red-400">
               0 errors
@@ -238,6 +254,11 @@ import {
           <div id="view-ast" class="hidden flex-1 overflow-auto p-4">
             <pre id="ast-panel" class="font-mono text-xs text-slate-300 whitespace-pre-wrap leading-6">Run code to inspect the AST.</pre>
           </div>
+
+          <!-- Bytecode view -->
+          <div id="view-bytecode" class="hidden flex-1 overflow-auto p-4">
+            <pre id="bytecode-panel" class="font-mono text-xs text-su-400 whitespace-pre overflow-x-auto leading-6">Run code to inspect compiled bytecode disassembly.</pre>
+          </div>
         </div>
       </div>
 
@@ -276,6 +297,8 @@ import {
     const errorBadge = document.getElementById("error-badge") as HTMLSpanElement;
     const tokensBody = document.getElementById("tokens-body") as HTMLTableSectionElement;
     const astEl = document.getElementById("ast-panel") as HTMLPreElement;
+    const bytecodeEl = document.getElementById("bytecode-panel") as HTMLPreElement;
+    const engineEl = document.getElementById("engine-select") as HTMLSelectElement;
     const statsEl = document.getElementById("run-stats") as HTMLSpanElement;
     const cursorEl = document.getElementById("cursor-pos") as HTMLSpanElement;
     const toastEl = document.getElementById("status-toast") as HTMLParagraphElement;
@@ -293,6 +316,7 @@ import {
     const viewOutput = document.getElementById("view-output") as HTMLDivElement;
     const viewTokens = document.getElementById("view-tokens") as HTMLDivElement;
     const viewAst = document.getElementById("view-ast") as HTMLDivElement;
+    const viewBytecode = document.getElementById("view-bytecode") as HTMLDivElement;
 
     const showToast = (msg: string) => {
       toastEl.textContent = msg;
@@ -310,10 +334,11 @@ import {
       cursorEl.textContent = `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1}`;
     };
 
-    const setInspectorTab = (tab: "output" | "tokens" | "ast") => {
+    const setInspectorTab = (tab: "output" | "tokens" | "ast" | "bytecode") => {
       viewOutput.classList.toggle("hidden", tab !== "output");
       viewTokens.classList.toggle("hidden", tab !== "tokens");
       viewAst.classList.toggle("hidden", tab !== "ast");
+      viewBytecode.classList.toggle("hidden", tab !== "bytecode");
 
       document.querySelectorAll<HTMLButtonElement>("[data-inspector-tab]").forEach((btn) => {
         const active = btn.dataset.inspectorTab === tab;
@@ -324,7 +349,7 @@ import {
       });
     };
 
-    const setMobilePane = (pane: "editor" | "output" | "tokens" | "ast") => {
+    const setMobilePane = (pane: "editor" | "output" | "tokens" | "ast" | "bytecode") => {
       const isEditor = pane === "editor";
       paneEditor.classList.toggle("hidden", !isEditor);
       paneInspector.classList.toggle("hidden", isEditor);
@@ -362,7 +387,9 @@ import {
       const stdinLines = stdinInput.value.split(/\r?\n/);
       let stdinIdx = 0;
 
+      const selectedEngine = engineEl.value === "interpreter" ? "interpreter" : "vm";
       const result = runPlayground(inputEl.value, {
+        engine: selectedEngine,
         includeDebug: true,
         input: (prompt) => {
           if (stdinInput.value.length > 0 && stdinIdx < stdinLines.length) {
@@ -372,7 +399,7 @@ import {
         }
       });
 
-      statsEl.textContent = `${result.tokenCount} tokens · ${result.durationMs.toFixed(1)} ms`;
+      statsEl.textContent = `${selectedEngine === "vm" ? "VM" : "Tree"} · ${result.tokenCount} tokens · ${result.durationMs.toFixed(1)} ms`;
 
       if (result.output.length > 0) {
         outputEl.textContent = result.output;
@@ -412,6 +439,8 @@ import {
       }
 
       astEl.textContent = result.ast ?? "(no AST — fix lexer/syntax errors above)";
+      bytecodeEl.textContent =
+        result.bytecode ?? "(no bytecode — fix lexer, syntax, or semantic errors above)";
 
       if (switchMobileToOutput && window.innerWidth < 1024) {
         setMobilePane("output");
@@ -478,15 +507,17 @@ import {
 
     document.querySelectorAll<HTMLButtonElement>("[data-inspector-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        setInspectorTab(btn.dataset.inspectorTab as "output" | "tokens" | "ast");
+        setInspectorTab(btn.dataset.inspectorTab as "output" | "tokens" | "ast" | "bytecode");
       });
     });
 
     document.querySelectorAll<HTMLButtonElement>("[data-mobile-pane]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        setMobilePane(btn.dataset.mobilePane as "editor" | "output" | "tokens" | "ast");
+        setMobilePane(btn.dataset.mobilePane as "editor" | "output" | "tokens" | "ast" | "bytecode");
       });
     });
+
+    engineEl.addEventListener("change", () => execute(false));
 
     selectEl.addEventListener("change", () => {
       const example = PLAYGROUND_EXAMPLES.find((e) => e.id === selectEl.value);

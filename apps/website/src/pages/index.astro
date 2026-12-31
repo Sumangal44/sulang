@@ -83,27 +83,35 @@ const quickExamples = [
 const roadmapTimeline: TimelineItem[] = [
   {
     label: "Completed",
-    title: "Language Engine & Standard Library",
+    title: "Language Engine, Bytecode Compiler & Stack VM",
     description:
-      "Lexer, Pratt parser, typed AST, semantic analyzer, modular tree-walking interpreter, and browser-safe stdlib.",
+      "Lexer, Pratt parser, typed AST, semantic analyzer, tree-walking interpreter, bytecode compiler, disassembler, stack VM (@su-lang/compiler), step debugger (SuDebugger), and browser-safe stdlib.",
+    status: "completed",
+    badge: "Done"
+  },
+  {
+    label: "Completed",
+    title: "Static Types, Tooling, LSP, Self-Hosted Registry & Native AOT",
+    description:
+      "Gradual type checker, linter, formatter, WebAssembly (.wasm & .wat) compiler, C99/native AOT backend (su build-c, su build-native), self-hostable HTTP registry (su registry serve) plus local SHA-256 su pkg, JSON-RPC LSP server (@su-lang/lsp), VS Code extension, and brand assets.",
     status: "completed",
     badge: "Done"
   },
   {
     label: "Current · v0.1.0",
-    title: "CLI, REPL, Online Playground & Docs",
+    title: "Release Prep & Verification",
     description:
-      "Opt-in filesystem permissions, interactive browser runner with Token & AST inspection, and VitePress docs.",
+      "Live browser playground (VM/Tree-Walker + Token/AST/Bytecode inspection), VitePress docs, Auto/Light/Dark theme, and full automated test verification (100/100 Vitest tests passing).",
     status: "active",
     badge: "Unreleased"
   },
   {
-    label: "Roadmap",
-    title: "Bytecode VM, Type Checker & LSP",
+    label: "Future Infrastructure",
+    title: "Public Hosted Registry & Dynamic WasmGC Runtime",
     description:
-      "Future architecture goals including a bytecode VM, static type checking, VS Code extension, and package registry.",
+      "Long-term goals requiring external hosting or larger backend work: a public cloud-hosted package registry deployment and a standalone dynamic-type WasmGC heap runtime (strings, objects, and closures).",
     status: "upcoming",
-    badge: "Planned"
+    badge: "Future"
   }
 ];
 
@@ -112,9 +120,9 @@ const release = {
   date: "Unreleased (development)",
   highlights: [
     "Lexer, Pratt parser, typed AST, semantic analyzer and tree-walking interpreter",
-    "Variables, constants, logical operators, loops, closures, classes and modules",
-    "Browser-safe standard library with opt-in filesystem permissions",
-    "CLI (`su`), REPL with history, live browser playground and VitePress docs"
+    "Bytecode compiler, disassembler and stack VM (@su-lang/compiler) with parity tests",
+    "Browser-safe standard library, CLI (su), REPL and VS Code extension (sulang-vscode)",
+    "Live browser playground with Token, AST & Bytecode inspection and VitePress docs"
   ]
 };
 

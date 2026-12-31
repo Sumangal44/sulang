@@ -9,10 +9,13 @@ import {
   type SemanticError,
   type SValue
 } from "@su-lang/runtime";
+import { BytecodeCompiler, SuVM } from "@su-lang/compiler";
 import { createResolveModule, resolveSandboxedPath } from "@su-lang/stdlib";
 
 export interface RunOptions {
   eval?: boolean;
+  /** Execution engine: "interpreter" (default) or "vm" (bytecode compiler + stack VM). */
+  engine?: "interpreter" | "vm";
   /** Explicitly grant `stdlib/file` access confined to the script directory (or `--fs-root`). */
   allowFs?: boolean;
   /** Custom sandbox root directory for `stdlib/file` (implies `--allow-fs`). */
@@ -50,7 +53,7 @@ function readStdinLine(prompt: string): string {
  */
 export function createCliModuleResolver(
   moduleRoot: string,
-  options: { allowFs?: boolean; fsRoot?: string } = {}
+  options: { allowFs?: boolean; fsRoot?: string; engine?: "interpreter" | "vm" } = {}
 ) {
   const fileCache = new Map<string, Record<string, SValue>>();
   const loadingFiles = new Set<string>();
@@ -111,27 +114,50 @@ export function createCliModuleResolver(
           throw new Error(`Module '${moduleName}' parse error: ${parseErrors[0].message}`);
         }
 
-        const modInterpreter = new Interpreter({
-          output: (text: string) => process.stdout.write(text),
-          input: readStdinLine,
-          resolveModule,
-          currentDir: path.dirname(safePath)
-        });
-        const modAnalyzer = new SemanticAnalyzer({
-          globals: modInterpreter.getGlobalNames()
-        });
-        const analysis = modAnalyzer.analyze(statements);
-        if (analysis.errors.length > 0) {
-          throw new Error(`Module '${moduleName}' semantic error: ${analysis.errors[0].message}`);
-        }
-        modInterpreter.applyResolutions(analysis.resolutions);
+        let allBindings: Record<string, SValue>;
+        if (options.engine === "vm") {
+          const modAnalyzer = new SemanticAnalyzer({
+            globals: ["print", "println", "input"]
+          });
+          const analysis = modAnalyzer.analyze(statements);
+          if (analysis.errors.length > 0) {
+            throw new Error(`Module '${moduleName}' semantic error: ${analysis.errors[0].message}`);
+          }
+          const modCompiled = new BytecodeCompiler(path.basename(safePath)).compile(statements);
+          const modVm = new SuVM({
+            output: (text: string) => process.stdout.write(text),
+            input: readStdinLine,
+            resolveModule,
+            currentDir: path.dirname(safePath)
+          });
+          const modResult = modVm.run(modCompiled);
+          if (!modResult.ok) {
+            throw new Error(`Module '${moduleName}' runtime error: ${modResult.error.message}`);
+          }
+          allBindings = modVm.getExports();
+        } else {
+          const modInterpreter = new Interpreter({
+            output: (text: string) => process.stdout.write(text),
+            input: readStdinLine,
+            resolveModule,
+            currentDir: path.dirname(safePath)
+          });
+          const modAnalyzer = new SemanticAnalyzer({
+            globals: modInterpreter.getGlobalNames()
+          });
+          const analysis = modAnalyzer.analyze(statements);
+          if (analysis.errors.length > 0) {
+            throw new Error(`Module '${moduleName}' semantic error: ${analysis.errors[0].message}`);
+          }
+          modInterpreter.applyResolutions(analysis.resolutions);
 
-        const modResult = modInterpreter.interpret(statements);
-        if (!modResult.ok) {
-          throw new Error(`Module '${moduleName}' runtime error: ${modResult.error.message}`);
+          const modResult = modInterpreter.interpret(statements);
+          if (!modResult.ok) {
+            throw new Error(`Module '${moduleName}' runtime error: ${modResult.error.message}`);
+          }
+          allBindings = modInterpreter.getExports();
         }
 
-        const allBindings = modInterpreter.getExports();
         const builtinNames = new Set(["print", "println", "input"]);
         const exports: Record<string, SValue> = {};
         for (const [k, v] of Object.entries(allBindings)) {
@@ -191,7 +217,8 @@ export function runCommand(file: string, options: RunOptions = {}): void {
   const scriptDir = path.dirname(absoluteFile);
   const resolveModule = createCliModuleResolver(scriptDir, {
     allowFs: options.allowFs,
-    fsRoot: options.fsRoot
+    fsRoot: options.fsRoot,
+    engine: options.engine
   });
 
   const interpreter = new Interpreter({
@@ -210,6 +237,23 @@ export function runCommand(file: string, options: RunOptions = {}): void {
     process.exitCode = 1;
     return;
   }
+
+  if (options.engine === "vm") {
+    const compiled = new BytecodeCompiler(path.basename(file)).compile(statements);
+    const vm = new SuVM({
+      output: (text: string) => process.stdout.write(text),
+      input: readStdinLine,
+      resolveModule,
+      currentDir: scriptDir
+    });
+    const vmResult = vm.run(compiled);
+    if (!vmResult.ok) {
+      reportRuntimeError(vmResult.error);
+      process.exitCode = 1;
+    }
+    return;
+  }
+
   interpreter.applyResolutions(analysis.resolutions);
 
   const result = interpreter.interpret(statements);

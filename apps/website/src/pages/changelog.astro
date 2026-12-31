@@ -33,38 +33,62 @@ const timelineItems: TimelineItem[] = [
     ]
   },
   {
-    label: "Ecosystem & Tooling",
-    title: "Standard Library, CLI, REPL & Browser Playground",
+    label: "Compiler & VM",
+    title: "Bytecode Compiler, Disassembler & Stack VM",
     description:
-      "Shipped modular browser-safe stdlib packages, opt-in --allow-fs permissions, relative .su module loading, persistent-history REPL, Astro site, and VitePress docs.",
+      "Built @su-lang/compiler with JSON-serializable bytecode (.suc), open/closed upvalue closures, exception handler unwinding, and byte-for-byte parity with the tree-walking interpreter.",
     status: "completed",
     badge: "Done",
     bullets: [
-      "76/76 Vitest tests passing across lexer, parser, semantic, runtime, stdlib, CLI, playground, and scripts",
-      "Live browser playground with Token stream and AST inspection"
+      "CLI commands: su run --engine vm, su compile, and su disasm",
+      "Verified VM-vs-interpreter parity across all 11 example programs and 8 playground snippets"
+    ]
+  },
+  {
+    label: "Ecosystem & Tooling",
+    title: "Standard Library, CLI, REPL, Brand Assets & VS Code Extension",
+    description:
+      "Shipped browser-safe stdlib, opt-in --allow-fs permissions, relative .su module loading, persistent-history REPL, brand logos, .su file icons, VS Code extension (sulang-vscode), Astro site, and VitePress docs.",
+    status: "completed",
+    badge: "Done",
+    bullets: [
+      "100/100 Vitest tests passing across 13 suites",
+      "Live browser playground with Token, AST, and Bytecode inspection plus VM/Interpreter toggle"
+    ]
+  },
+  {
+    label: "Toolchain & LSP",
+    title: "Type Checker, Formatter, Linter, Wasm, Debugger, LSP & Local Pkg Registry",
+    description:
+      "Added @su-lang/tooling and @su-lang/lsp completing every local planned toolchain milestone.",
+    status: "completed",
+    badge: "Done",
+    bullets: [
+      "Static type checker (su typecheck), formatter (su fmt), and linter (su lint)",
+      "Binary WebAssembly compiler (su wasm) and readable WAT text export (su wasm --wat) verified with fib(0..7) on WebAssembly.instantiate",
+      "C99 transpiler (su build-c) and native AOT executable builder (su build-native via cc/clang/gcc) verified executing fib(0..7)",
+      "Self-hostable HTTP package registry server (su registry serve) with Bearer auth, SHA-256 headers, and 1 MiB upload cap",
+      "Bytecode step debugger (SuDebugger) with breakpoints and frame/line stepping",
+      "JSON-RPC 2.0 LSP stdio server (su lsp) with diagnostics, hover, completions, symbols, and formatting",
+      "Local SHA-256 verified package registry & manifest manager (su pkg init/publish/install/list)"
     ]
   },
   {
     label: "v0.1.0 · Current",
-    title: "Pre-release Stabilization & npm Preparation",
+    title: "Pre-release Stabilization & Packaging",
     description:
-      "Preparing canonical pnpm lockfile refresh, ESLint/TS compatibility updates, coverage setup, and initial Changesets release.",
+      "Preparing canonical pnpm lockfile refresh, ESLint/TS compatibility updates, coverage setup, .vsix packaging, and initial Changesets release.",
     status: "active",
     badge: "Unreleased",
     code: "$ pnpm changeset add\n$ pnpm release:dry-run"
   },
   {
-    label: "Roadmap · Future",
-    title: "Bytecode VM, Static Types & Language Server",
+    label: "Future Infrastructure",
+    title: "Public Hosted Registry & Dynamic WasmGC Runtime",
     description:
-      "Planned post-v1 milestones enabled by the modular AST visitor and runtime architecture.",
+      "Long-term items requiring external hosting or larger backend work: a public cloud-hosted registry deployment and a standalone dynamic-type WasmGC heap runtime (strings/objects/closures).",
     status: "upcoming",
-    badge: "Planned",
-    bullets: [
-      "Bytecode compiler and stack-based virtual machine",
-      "Static type checker, LSP server, and VS Code extension",
-      "Formatter, linter, debugger, and package registry"
-    ]
+    badge: "Future"
   }
 ];
 ---

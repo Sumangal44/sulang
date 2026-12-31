@@ -4,6 +4,9 @@ import {
   AstPrinter,
   SemanticAnalyzer,
   Interpreter,
+  BytecodeCompiler,
+  disassembleChunk,
+  SuVM,
   createResolveModule,
   stringifyValue,
   type Token
@@ -21,6 +24,8 @@ export interface PlaygroundError {
 }
 
 export interface PlaygroundOptions {
+  /** Execution engine: "interpreter" (tree-walker) or "vm" (bytecode VM). */
+  engine?: "interpreter" | "vm";
   /** Optional input provider for `input()`. */
   input?: (prompt: string) => string;
   /** Execution step limit to prevent infinite loops (default: 100_000). */
@@ -31,12 +36,13 @@ export interface PlaygroundOptions {
   maxRangeSize?: number;
   /** Maximum captured output length in characters (default: 65_536). */
   maxOutputLength?: number;
-  /** Include serialized token stream and printed AST in the result. */
+  /** Include serialized token stream, printed AST, and bytecode disassembly in the result. */
   includeDebug?: boolean;
 }
 
 export interface PlaygroundResult {
   ok: boolean;
+  engine: "interpreter" | "vm";
   output: string;
   lastValue: string | null;
   errors: PlaygroundError[];
@@ -44,6 +50,7 @@ export interface PlaygroundResult {
   durationMs: number;
   tokens?: Token[];
   ast?: string | null;
+  bytecode?: string | null;
 }
 
 const DEFAULT_MAX_STEPS = 100_000;
@@ -53,17 +60,16 @@ const DEFAULT_MAX_OUTPUT_LENGTH = 65_536;
 
 /**
  * Execute SuLang source code in a sandboxed, browser-safe environment using
- * the real SuLang lexer, parser, semantic analyzer, and tree-walking
- * interpreter. Never uses `eval()` or `Function()`.
- *
- * Host filesystem access (`stdlib/file`) and blocking `time.sleep` are
- * explicitly disabled in the playground.
+ * the real SuLang lexer, parser, semantic analyzer, and either the
+ * tree-walking interpreter or the bytecode compiler + stack VM.
+ * Never uses `eval()` or `Function()`.
  */
 export function runPlayground(source: string, options: PlaygroundOptions = {}): PlaygroundResult {
   const start = typeof performance !== "undefined" ? performance.now() : Date.now();
   const elapsed = () =>
     Math.max(0, (typeof performance !== "undefined" ? performance.now() : Date.now()) - start);
 
+  const engine = options.engine ?? "interpreter";
   const maxOutputLength = options.maxOutputLength ?? DEFAULT_MAX_OUTPUT_LENGTH;
   const includeDebug = options.includeDebug ?? false;
   let output = "";
@@ -86,6 +92,7 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
   if (lexErrors.length > 0) {
     return {
       ok: false,
+      engine,
       output: "",
       lastValue: null,
       errors: lexErrors.map((e) => ({
@@ -97,16 +104,19 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
       tokenCount: tokens.length,
       durationMs: elapsed(),
       tokens: debugTokens,
-      ast: includeDebug ? null : undefined
+      ast: includeDebug ? null : undefined,
+      bytecode: includeDebug ? null : undefined
     };
   }
 
   const { statements, errors: parseErrors } = new Parser(tokens).parse();
-  const printedAst = includeDebug && statements.length > 0 ? new AstPrinter().print(statements) : null;
+  const printedAst =
+    includeDebug && statements.length > 0 ? new AstPrinter().print(statements) : null;
 
   if (parseErrors.length > 0) {
     return {
       ok: false,
+      engine,
       output: "",
       lastValue: null,
       errors: parseErrors.map((e) => ({
@@ -118,7 +128,8 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
       tokenCount: tokens.length,
       durationMs: elapsed(),
       tokens: debugTokens,
-      ast: includeDebug ? printedAst : undefined
+      ast: includeDebug ? printedAst : undefined,
+      bytecode: includeDebug ? null : undefined
     };
   }
 
@@ -136,22 +147,14 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
     }
   });
 
-  const interpreter = new Interpreter({
-    output: appendOutput,
-    input: options.input,
-    resolveModule,
-    maxSteps: options.maxSteps ?? DEFAULT_MAX_STEPS,
-    maxCallDepth: options.maxCallDepth ?? DEFAULT_MAX_CALL_DEPTH,
-    maxRangeSize: options.maxRangeSize ?? DEFAULT_MAX_RANGE_SIZE
-  });
-
   const analyzer = new SemanticAnalyzer({
-    globals: interpreter.getGlobalNames()
+    globals: ["print", "println", "input"]
   });
   const analysis = analyzer.analyze(statements);
   if (analysis.errors.length > 0) {
     return {
       ok: false,
+      engine,
       output: "",
       lastValue: null,
       errors: analysis.errors.map((e) => ({
@@ -163,15 +166,76 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
       tokenCount: tokens.length,
       durationMs: elapsed(),
       tokens: debugTokens,
-      ast: includeDebug ? printedAst : undefined
+      ast: includeDebug ? printedAst : undefined,
+      bytecode: includeDebug ? null : undefined
     };
   }
+
+  const shouldCompile = includeDebug || engine === "vm";
+  const compiled = shouldCompile ? new BytecodeCompiler("main.su").compile(statements) : null;
+  const bytecode = includeDebug && compiled ? disassembleChunk(compiled.chunk) : undefined;
+
+  if (engine === "vm" && compiled) {
+    const vm = new SuVM({
+      output: appendOutput,
+      input: options.input,
+      resolveModule,
+      maxSteps: options.maxSteps ?? DEFAULT_MAX_STEPS,
+      maxCallDepth: options.maxCallDepth ?? DEFAULT_MAX_CALL_DEPTH,
+      maxRangeSize: options.maxRangeSize ?? DEFAULT_MAX_RANGE_SIZE
+    });
+    const vmResult = vm.run(compiled);
+    if (!vmResult.ok) {
+      return {
+        ok: false,
+        engine,
+        output,
+        lastValue: null,
+        errors: [
+          {
+            phase: "runtime",
+            message: vmResult.error.message,
+            line: vmResult.error.line,
+            column: vmResult.error.column
+          }
+        ],
+        tokenCount: tokens.length,
+        durationMs: elapsed(),
+        tokens: debugTokens,
+        ast: includeDebug ? printedAst : undefined,
+        bytecode
+      };
+    }
+
+    return {
+      ok: true,
+      engine,
+      output,
+      lastValue: vmResult.value.type === "null" ? null : stringifyValue(vmResult.value),
+      errors: [],
+      tokenCount: tokens.length,
+      durationMs: elapsed(),
+      tokens: debugTokens,
+      ast: includeDebug ? printedAst : undefined,
+      bytecode
+    };
+  }
+
+  const interpreter = new Interpreter({
+    output: appendOutput,
+    input: options.input,
+    resolveModule,
+    maxSteps: options.maxSteps ?? DEFAULT_MAX_STEPS,
+    maxCallDepth: options.maxCallDepth ?? DEFAULT_MAX_CALL_DEPTH,
+    maxRangeSize: options.maxRangeSize ?? DEFAULT_MAX_RANGE_SIZE
+  });
 
   interpreter.applyResolutions(analysis.resolutions);
   const result = interpreter.interpret(statements);
   if (!result.ok) {
     return {
       ok: false,
+      engine,
       output,
       lastValue: null,
       errors: [
@@ -185,18 +249,21 @@ export function runPlayground(source: string, options: PlaygroundOptions = {}): 
       tokenCount: tokens.length,
       durationMs: elapsed(),
       tokens: debugTokens,
-      ast: includeDebug ? printedAst : undefined
+      ast: includeDebug ? printedAst : undefined,
+      bytecode
     };
   }
 
   return {
     ok: true,
+    engine,
     output,
     lastValue: result.value.type === "null" ? null : stringifyValue(result.value),
     errors: [],
     tokenCount: tokens.length,
     durationMs: elapsed(),
     tokens: debugTokens,
-    ast: includeDebug ? printedAst : undefined
+    ast: includeDebug ? printedAst : undefined,
+    bytecode
   };
 }

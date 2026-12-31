@@ -1,0 +1,33 @@
+{
+  "name": "@su-lang/compiler",
+  "version": "0.1.0",
+  "description": "SuLang bytecode compiler, disassembler, and stack-based virtual machine.",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@su-lang/ast": "workspace:*",
+    "@su-lang/lexer": "workspace:*",
+    "@su-lang/runtime": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "7.0.2",
+    "vitest": "^3.0.0"
+  }
+}

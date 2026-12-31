@@ -21,6 +21,7 @@ export default {
       "@su-lang/ast": path.join(packagesDir, "ast/src/index.ts"),
       "@su-lang/parser": path.join(packagesDir, "parser/src/index.ts"),
       "@su-lang/runtime": path.join(packagesDir, "runtime/src/index.ts"),
+      "@su-lang/compiler": path.join(packagesDir, "compiler/src/index.ts"),
       "@su-lang/stdlib": path.join(packagesDir, "stdlib/src/index.ts"),
       "@su-lang/core": path.join(packagesDir, "core/src/index.ts")
     };

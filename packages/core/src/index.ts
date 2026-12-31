@@ -10,6 +10,7 @@ export * from "@su-lang/lexer";
 export * from "@su-lang/ast";
 export * from "@su-lang/parser";
 export * from "@su-lang/runtime";
+export * from "@su-lang/compiler";
 export * from "@su-lang/stdlib";
 
 import { Lexer, type LexError, type Token } from "@su-lang/lexer";
@@ -23,6 +24,12 @@ import {
   type SemanticError,
   type SValue
 } from "@su-lang/runtime";
+import {
+  BytecodeCompiler,
+  disassembleChunk,
+  SuVM,
+  type CompiledFunction
+} from "@su-lang/compiler";
 import { createResolveModule, type StdlibOptions } from "@su-lang/stdlib";
 
 export interface CheckPipelineResult {
@@ -91,6 +98,86 @@ export function checkSuLang(
     lexErrors,
     parseErrors,
     semanticErrors
+  };
+}
+
+export interface CompilePipelineResult extends CheckPipelineResult {
+  compiled?: CompiledFunction;
+  disassembly?: string;
+}
+
+/**
+ * Full compilation pipeline: Lexer -> Parser -> SemanticAnalyzer -> BytecodeCompiler.
+ */
+export function compileSuLang(
+  source: string,
+  options: { name?: string; globals?: Iterable<string>; allowUndefinedGlobals?: boolean } = {}
+): CompilePipelineResult {
+  const checked = checkSuLang(source, options);
+  if (!checked.ok) return checked;
+  const compiler = new BytecodeCompiler(options.name ?? "<script>");
+  const compiled = compiler.compile(checked.statements);
+  return {
+    ...checked,
+    compiled,
+    disassembly: disassembleChunk(compiled.chunk)
+  };
+}
+
+/**
+ * Execute SuLang source through the full bytecode pipeline:
+ * Lexer -> Parser -> SemanticAnalyzer -> BytecodeCompiler -> SuVM.
+ */
+export function runSuLangVM(source: string, options: RunPipelineOptions = {}): RunPipelineResult {
+  const chunks: string[] = [];
+  const outputSink = (text: string) => {
+    chunks.push(text);
+    options.output?.(text);
+  };
+
+  const resolveModule =
+    options.resolveModule ??
+    createResolveModule({
+      ...options.stdlib,
+      console: options.stdlib?.console ?? {
+        output: outputSink,
+        input: options.input
+      }
+    });
+
+  const vm = new SuVM({
+    output: outputSink,
+    input: options.input,
+    resolveModule,
+    currentDir: options.currentDir,
+    maxCallDepth: options.maxCallDepth,
+    maxSteps: options.maxSteps,
+    maxRangeSize: options.maxRangeSize
+  });
+
+  const checked = compileSuLang(source, {
+    globals: vm.getGlobalNames(),
+    allowUndefinedGlobals: options.allowUndefinedGlobals
+  });
+  if (!checked.ok || !checked.compiled) {
+    return { ...checked, output: "" };
+  }
+
+  const result = vm.run(checked.compiled);
+  if (!result.ok) {
+    return {
+      ...checked,
+      ok: false,
+      output: chunks.join(""),
+      runtimeError: result.error
+    };
+  }
+
+  return {
+    ...checked,
+    ok: true,
+    output: chunks.join(""),
+    value: result.value
   };
 }
 
