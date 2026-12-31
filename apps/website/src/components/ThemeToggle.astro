@@ -1,26 +1,14 @@
 ---
 import { Sun, Moon } from "lucide-astro";
-
-const isDark =
-  typeof window !== "undefined" &&
-  (localStorage.getItem("su-theme") === "dark" ||
-    (!localStorage.getItem("su-theme") &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches));
 ---
 
-<script>
-  const toggleTheme = () => {
-    const html = document.documentElement;
-    const isDark = html.classList.contains("dark");
-    html.classList.toggle("dark");
-    localStorage.setItem("su-theme", isDark ? "light" : "dark");
-  };
-</script>
-
 <button
-  id="theme-toggle"
+  type="button"
+  data-theme-toggle
   class="p-2 rounded-md hover:bg-slate-800 text-slate-300 transition"
-  aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+  aria-label="Switch to light theme"
+  aria-pressed="false"
 >
-  {isDark ? <Sun class="w-5 h-5" /> : <Moon class="w-5 h-5" />}
+  <span data-icon-sun><Sun class="w-5 h-5" /></span>
+  <span data-icon-moon class="hidden"><Moon class="w-5 h-5" /></span>
 </button>

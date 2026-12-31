@@ -3,16 +3,58 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --su-bg: #f8fafc;
+    --su-surface: #ffffff;
+    --su-surface-alt: #f1f5f9;
+    --su-border: #cbd5e1;
+    --su-text: #0f172a;
+    --su-text-muted: #475569;
+  }
+
+  html.dark {
+    --su-bg: #0f172a;
+    --su-surface: #020617;
+    --su-surface-alt: #1e293b;
+    --su-border: #1e293b;
+    --su-text: #f1f5f9;
+    --su-text-muted: #94a3b8;
+  }
+
   html {
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
+
+  html.light {
+    color-scheme: light;
+  }
+
   body {
-    @apply bg-slate-900 text-slate-100 antialiased;
+    background-color: var(--su-bg);
+    color: var(--su-text);
+    @apply antialiased transition-colors duration-200;
   }
+
   h1, h2, h3, h4 {
     @apply tracking-tight;
   }
 }
+
+/* Light-mode surface adjustments so dark-first pages stay crisp and legible. */
+html.light .bg-slate-950 { background-color: #f1f5f9; }
+html.light .bg-slate-900 { background-color: #ffffff; }
+html.light .bg-slate-900\/95 { background-color: rgba(255, 255, 255, 0.95); }
+html.light .bg-slate-800 { background-color: #e2e8f0; }
+html.light .border-slate-800 { border-color: #cbd5e1; }
+html.light .border-slate-700 { border-color: #cbd5e1; }
+html.light .text-white { color: #0f172a; }
+html.light .text-slate-100 { color: #0f172a; }
+html.light .text-slate-200 { color: #1e293b; }
+html.light .text-slate-300 { color: #334155; }
+html.light .text-slate-400 { color: #475569; }
+html.light .text-slate-500 { color: #64748b; }
+html.light .bg-su-500.text-white { color: #ffffff; }
 
 @layer components {
   .code-window {
@@ -28,6 +70,25 @@
   .dot.yellow { @apply bg-yellow-500; }
   .dot.green { @apply bg-green-500; }
 }
+
+/* Token classes emitted by @su-lang/playground's lexer-based highlighter. */
+.su-tok-keyword { color: #c084fc; font-weight: 500; }
+.su-tok-builtin { color: #2dd4bf; }
+.su-tok-literal { color: #fb923c; }
+.su-tok-number { color: #fbbf24; }
+.su-tok-string { color: #4ade80; }
+.su-tok-comment { color: #64748b; font-style: italic; }
+.su-tok-ident { color: #e2e8f0; }
+.su-tok-punct { color: #94a3b8; }
+
+html.light .su-tok-keyword { color: #7e22ce; }
+html.light .su-tok-builtin { color: #0f766e; }
+html.light .su-tok-literal { color: #c2410c; }
+html.light .su-tok-number { color: #b45309; }
+html.light .su-tok-string { color: #15803d; }
+html.light .su-tok-comment { color: #64748b; }
+html.light .su-tok-ident { color: #0f172a; }
+html.light .su-tok-punct { color: #475569; }
 
 @layer utilities {
   .text-balance {

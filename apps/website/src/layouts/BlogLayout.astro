@@ -1,8 +1,17 @@
 ---
-import { Slot } from "astro";
-import { MainLayout } from "../layouts/MainLayout.astro";
+import MainLayout from "./MainLayout.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "SuLang Blog", description = "Articles and updates from the SuLang project." } =
+  Astro.props;
 ---
 
-<MainLayout>
-  <Slot />
+<MainLayout title={title} description={description}>
+  <article class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
+    <slot />
+  </article>
 </MainLayout>

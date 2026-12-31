@@ -1,31 +1,106 @@
 ---
-interface Props {
-  title?: string;
-}
-const { title = "SuLang" } = Astro.props;
-
+import "../styles/global.css";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const {
+  title = "SuLang — Programming without limits.",
+  description = "Meet SuLang — a modern, simple and extensible programming language built with TypeScript and JavaScript.",
+  ogImage = "/og-image.png"
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? "https://sulang.dev");
+const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="SuLang Blog" href="/rss.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:image" content={ogImageUrl.href} />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl.href} />
+
+    <!-- Dark-first theme init (avoids flash of wrong theme) -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem("su-theme");
+          const theme = saved === "light" || saved === "dark" ? saved : "dark";
+          document.documentElement.classList.remove("dark", "light");
+          document.documentElement.classList.add(theme);
+        } catch {
+          document.documentElement.classList.add("dark");
+        }
+      })();
+    </script>
   </head>
   <body class="min-h-screen flex flex-col">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-su-500 focus:text-white"
+    >
+      Skip to content
+    </a>
     <Navbar />
-    <main class="flex-grow">
+    <main id="main-content" class="flex-grow">
       <slot />
     </main>
     <Footer />
+    <script>
+      const applyTheme = (theme: "dark" | "light") => {
+        document.documentElement.classList.remove("dark", "light");
+        document.documentElement.classList.add(theme);
+        try {
+          localStorage.setItem("su-theme", theme);
+        } catch {
+          // ignore storage errors
+        }
+        document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((btn) => {
+          const isDark = theme === "dark";
+          btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+          btn.setAttribute("aria-pressed", String(!isDark));
+          const sun = btn.querySelector<HTMLElement>("[data-icon-sun]");
+          const moon = btn.querySelector<HTMLElement>("[data-icon-moon]");
+          if (sun && moon) {
+            sun.classList.toggle("hidden", !isDark);
+            moon.classList.toggle("hidden", isDark);
+          }
+        });
+      };
+
+      const initialTheme = document.documentElement.classList.contains("light") ? "light" : "dark";
+      applyTheme(initialTheme);
+
+      document.addEventListener("click", (event) => {
+        const target = (event.target as HTMLElement | null)?.closest("[data-theme-toggle]");
+        if (!target) return;
+        const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+        applyTheme(next);
+      });
+    </script>
   </body>
 </html>
-
-<style>
-  :global(html.dark) { color-scheme: dark; }
-  :global(html.light) { color-scheme: light; }
-</style>

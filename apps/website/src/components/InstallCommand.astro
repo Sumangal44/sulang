@@ -20,9 +20,17 @@ const managerLabel: Record<string, string> = {
 };
 ---
 
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl bg-slate-950 border border-slate-800 p-4 shadow-lg">
-  <div class="text-sm font-medium text-slate-300 sm:text-left">
-    Install with {managerLabel[manager]}
+<div class="flex flex-col justify-between gap-3 rounded-xl bg-slate-950 border border-slate-800 p-4 shadow-lg" data-code-window>
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-sm font-medium text-slate-300">{managerLabel[manager]}</span>
+    <button
+      type="button"
+      data-copy-code
+      class="text-xs px-2 py-0.5 rounded border border-slate-700 text-slate-400 hover:border-su-500 hover:text-white transition"
+      aria-label={`Copy ${managerLabel[manager]} install command`}
+    >
+      Copy
+    </button>
   </div>
-  <pre class="w-full sm:w-auto font-mono text-sm text-su-400 bg-slate-900 rounded p-3 overflow-auto">{commands[manager]}</pre>
+  <pre class="w-full font-mono text-xs text-su-400 bg-slate-900 rounded p-3 overflow-auto"><code data-code-content>{commands[manager]}</code></pre>
 </div>
