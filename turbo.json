@@ -23,6 +23,5 @@
       "cache": false
     }
   },
-  "globalEnv": ["NODE_ENV"],
-  "globalProxyEnv": ["http_proxy", "https_proxy", "no_proxy"]
+  "globalEnv": ["NODE_ENV"]
 }
