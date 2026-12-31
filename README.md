@@ -1,0 +1,267 @@
+# SuLang
+
+A modern, simple and extensible programming language built with TypeScript and JavaScript.
+
+[![CI](https://github.com/sulang/sulang/actions/workflows/ci.yml/badge.svg)](https://github.com/sulang/sulang/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+## Introduction
+
+SuLang is a general-purpose programming language with a clean, readable syntax and a tree-walking interpreter implemented in TypeScript. It runs on Node.js and is designed to be easy to learn, easy to extend, and pleasant to use.
+
+### File extension
+
+`.su`
+
+### CLI executable
+
+`su`
+
+## Features
+
+- Simple, modern syntax
+- Numbers, strings, booleans, null, arrays, objects
+- Variables (`let`) and constants (`const`)
+- Conditions (`if`/`else`) and loops (`for`, `while`) with `break`/`continue`
+- Functions, closures and recursion
+- Classes and instances
+- Modules (`import ... from "..."`)
+- Error handling (`try`/`catch`)
+- Modular standard library (console, math, string, array, object, json, file, time)
+- Interactive REPL
+- Lexer, parser, typed AST, semantic analysis and tree-walking interpreter
+- Lexical scoping and closures
+- Multiple package manager support (npm, Bun, pnpm, Yarn)
+
+## Installation
+
+SuLang is distributed as a Node.js package. Install with your preferred package manager:
+
+```bash
+# npm
+npm install -g su-lang
+
+# Bun
+bun install -g su-lang
+
+# pnpm
+pnpm install -g su-lang
+
+# Yarn
+yarn global add su-lang
+```
+
+For local development from this monorepo:
+
+```bash
+pnpm install
+pnpm build
+```
+
+## Quick start
+
+Save this as `hello.su`:
+
+```su
+print("Hello, World!")
+println("Welcome to SuLang!")
+```
+
+Run it:
+
+```bash
+su hello.su
+# or
+su run hello.su
+```
+
+### Variables and constants
+
+```su
+let name = "Sumangal"
+let age = 20
+const PI = 3.14159
+
+print(name)
+print(age)
+```
+
+### Input
+
+```su
+let name = input("Enter your name: ")
+print("Hello " + name)
+```
+
+### Conditions
+
+```su
+if age >= 18 {
+    print("Adult")
+} else {
+    print("Minor")
+}
+```
+
+### Loops
+
+```su
+for i in 1..5 {
+    print(i)
+}
+
+while age < 25 {
+    age += 1
+}
+
+break
+continue
+```
+
+### Functions
+
+```su
+fun greet(name) {
+    return "Hello " + name
+}
+
+let result = greet("Sumangal")
+print(result)
+```
+
+### Arrays
+
+```su
+let numbers = [10, 20, 30]
+print(numbers[0])
+numbers.push(40)
+print(numbers.length)
+```
+
+### Objects
+
+```su
+let user = {
+    name: "Sumangal",
+    age: 20
+}
+
+print(user.name)
+```
+
+### Classes
+
+```su
+class Person {
+    fun init(name) {
+        this.name = name
+    }
+
+    fun greet() {
+        print("Hello " + this.name)
+    }
+}
+
+let person = Person("Sumangal")
+person.greet()
+```
+
+### Modules
+
+```su
+import math from "stdlib/math"
+print(math.sqrt(25))
+```
+
+### Error handling
+
+```su
+try {
+    let result = 10 / 0
+} catch error {
+    print(error.message)
+}
+```
+
+## CLI commands
+
+| Command | Description |
+|---------|-------------|
+| `su hello.su` | Run a SuLang file |
+| `su run hello.su` | Run a SuLang file |
+| `su repl` | Start the interactive REPL |
+| `su tokenize hello.su` | Show the token stream |
+| `su debug hello.su` | Show tokens and AST |
+| `su check hello.su` | Check syntax without running |
+| `su --version` | Show version |
+| `su --help` | Show help |
+
+## Architecture
+
+```
+Source code
+    ↓
+Lexer (tokens)
+    ↓
+Parser (AST)
+    ↓
+Semantic analysis
+    ↓
+Interpreter (tree-walking)
+    ↓
+Runtime → output
+```
+
+The interpreter never uses `eval()` or `new Function()`; every language construct is implemented directly.
+
+### Packages
+
+| Package | Description |
+|---------|-------------|
+| `@su-lang/lexer` | Tokenizer |
+| `@su-lang/ast` | Typed AST, visitor, printer |
+| `@su-lang/parser` | Recursive descent + Pratt parser |
+| `@su-lang/runtime` | Interpreter, environments, values, classes, modules |
+| `@su-lang/stdlib` | Standard library modules |
+| `@su-lang/core` | Full language pipeline |
+| `@su-lang/cli` | CLI and REPL (`su`) |
+
+## Package managers
+
+The repository uses **pnpm** workspaces with a single canonical `pnpm-lock.yaml`. The `npm`, **Bun**, **pnpm** and **Yarn** workflows are each tested independently in CI (see `.github/workflows/package-manager-test.yml`).
+
+```bash
+npm install
+bun install
+pnpm install
+yarn install
+```
+
+## Project structure
+
+```
+sulang/
+├── apps/          # Astro website and VitePress documentation
+├── packages/      # Language packages (lexer, parser, AST, runtime, stdlib, CLI)
+├── examples/      # Example .su programs
+├── tests/         # Unit and integration tests (Vitest)
+├── scripts/       # Release and tooling scripts
+└── .github/       # GitHub Actions workflows
+```
+
+## Documentation
+
+- Website: https://sulang.dev (Astro)
+- Documentation: https://docs.sulang.dev (VitePress)
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup, architecture, testing and contribution guidelines.
+
+## Roadmap
+
+Future (non-v1) goals include a bytecode compiler, virtual machine, static type checker, Language Server Protocol, VS Code extension, formatter, linter, debugger and a package registry.
+
+## License
+
+MIT. See [LICENSE](./LICENSE).
