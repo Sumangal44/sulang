@@ -32,8 +32,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: node --experimental-strip-types scripts/validate-lockfile.ts
       - run: pnpm typecheck
-      - run: pnpm test
       - run: pnpm build
+      - run: pnpm test
       - name: Create Release Pull Request or Publish to npm
         id: changesets
         uses: changesets/action@v1

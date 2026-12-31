@@ -39,6 +39,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const ver = require("child_process").execSync("npm --version").toString().trim();
+            const root = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            root.packageManager = "npm@" + ver;
+            fs.writeFileSync("package.json", JSON.stringify(root, null, 2) + "\n");
+            for (const dir of fs.readdirSync("packages")) {
+              const p = path.join("packages", dir, "package.json");
+              if (!fs.existsSync(p)) continue;
+              const txt = fs.readFileSync(p, "utf8").replace(/"workspace:\*"/g, "\"*\"");
+              fs.writeFileSync(p, txt);
+            }
+          '
       - run: npm install --no-package-lock
       - run: npm run build
       - run: npm run test
@@ -49,6 +64,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+      - run: |
+          node -e '
+            const fs = require("fs");
+            const ver = require("child_process").execSync("bun --version").toString().trim();
+            const root = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            root.packageManager = "bun@" + ver;
+            fs.writeFileSync("package.json", JSON.stringify(root, null, 2) + "\n");
+          '
       - run: bun install --no-save
       - run: bun run build
       - run: bun run test
@@ -59,6 +82,7 @@ jobs:
     env:
       COREPACK_ENABLE_STRICT: "0"
       YARN_NODE_LINKER: node-modules
+      YARN_NPM_MINIMAL_AGE_GATE: "0"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,6 +91,14 @@ jobs:
       - run: node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.packageManager;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
       - run: corepack enable
       - run: corepack prepare yarn@stable --activate
+      - run: |
+          node -e '
+            const fs = require("fs");
+            const ver = require("child_process").execSync("yarn --version").toString().trim();
+            const root = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            root.packageManager = "yarn@" + ver;
+            fs.writeFileSync("package.json", JSON.stringify(root, null, 2) + "\n");
+          '
       - run: yarn install --no-immutable
       - run: yarn build
       - run: yarn test

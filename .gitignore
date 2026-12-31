@@ -11,6 +11,10 @@ dist-ssr/
 # Turbo
 .turbo/
 
+# VitePress
+apps/docs/.vitepress/cache/
+apps/docs/.vitepress/dist/
+
 # IDE
 .idea/
 .vscode/

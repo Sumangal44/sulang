@@ -4,6 +4,9 @@ import prettierPlugin from "eslint-plugin-prettier";
 import prettierConfig from "eslint-config-prettier";
 
 export default tseslint.config(
+  {
+    ignores: ["node_modules", "dist", "apps/website/dist", "apps/docs/.vitepress/dist", "**/*.astro"]
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   prettierConfig,
@@ -16,7 +19,6 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
       "no-console": "off"
-    },
-    ignores: ["node_modules", "dist", "apps/website/dist", "apps/docs/.vitepress/dist", "**/*.astro"]
+    }
   }
 );
