@@ -720,7 +720,7 @@ export class Interpreter {
       case "filter": {
         return makeNativeFunction("filter", 1, (args) => {
           const fn = args[0];
-          return makeArray(items.filter((item) => isTruthy(callFunc(fn, item))));
+          return makeArray(items.filter((item) => this.isTruthy(callFunc(fn, item))));
         });
       }
       case "reduce": {

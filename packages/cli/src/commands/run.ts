@@ -51,16 +51,16 @@ export function runCommand(file: string, options: RunOptions = {}): void {
 }
 
 function createInterpreter(rootDir: string): Interpreter {
-  const fileModule = createFileModule({
-    rootDir,
-    readFile: (filePath: string): string => fs.readFileSync(filePath, "utf8"),
-    writeFile: (filePath: string, content: string): void => {
-      fs.writeFileSync(filePath, content, "utf8");
-    },
-    exists: (filePath: string): boolean => fs.existsSync(filePath)
+  const resolveModule = createResolveModule({
+    file: {
+      rootDir,
+      readFile: (filePath: string): string => fs.readFileSync(filePath, "utf8"),
+      writeFile: (filePath: string, content: string): void => {
+        fs.writeFileSync(filePath, content, "utf8");
+      },
+      exists: (filePath: string): boolean => fs.existsSync(filePath)
+    }
   });
-
-  const resolveModule = createResolveModule({ file: fileModule });
 
   return new Interpreter({
     output: (text: string) => {

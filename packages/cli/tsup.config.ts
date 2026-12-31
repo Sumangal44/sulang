@@ -7,8 +7,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   bundle: true,
-  external: ["path", "fs", "readline", "os"],
-  banner: {
-    js: "#!/usr/bin/env node"
-  }
+  external: ["path", "fs", "readline", "os"]
 });
