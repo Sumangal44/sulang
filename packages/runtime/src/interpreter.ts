@@ -582,7 +582,7 @@ export class Interpreter {
       if (key === "length") {
         return makeNumber(object.items.length);
       }
-      const method = arrayMethod(object, key);
+      const method = this.arrayMethod(object, key);
       if (method) return method;
       throw new RuntimeError(
         `Undefined property: ${key}`,
