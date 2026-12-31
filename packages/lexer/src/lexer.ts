@@ -120,8 +120,7 @@ export class Lexer {
         // Ignore whitespace.
         break;
       case "\n":
-        this.line++;
-        this.column = 1;
+        // Line/column are updated by advance(); just break here.
         break;
       case '"':
         this.scanString();
@@ -142,10 +141,7 @@ export class Lexer {
     let depth = 1;
     while (depth > 0 && !this.isAtEnd()) {
       const char = this.advance();
-      if (char === "\n") {
-        this.line++;
-        this.column = 1;
-      } else if (char === "/") {
+      if (char === "/") {
         if (this.peek() === "*") {
           this.advance();
           depth++;
@@ -164,10 +160,6 @@ export class Lexer {
 
   private scanString(): void {
     while (this.peek() !== '"' && !this.isAtEnd()) {
-      if (this.peek() === "\n") {
-        this.line++;
-        this.column = 1;
-      }
       this.advance();
     }
 
