@@ -36,6 +36,7 @@ jobs:
       - run: pnpm test
       - name: Create Release Pull Request or Publish to npm
         id: changesets
+        if: github.event_name == 'workflow_dispatch'
         uses: changesets/action@v1
         with:
           version: pnpm release:version

@@ -86,8 +86,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: printf 'nodeLinker: node-modules\nnpmMinimalAgeGate: 0\n' > .yarnrc.yml
-      - run: node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.packageManager;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
+      - run: |
+          printf 'nodeLinker: node-modules\nnpmMinimalAgeGate: 0\n' > .yarnrc.yml
+      - run: |
+          node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8'));delete p.packageManager;fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
       - run: corepack enable
       - run: corepack prepare yarn@stable --activate
       - run: |

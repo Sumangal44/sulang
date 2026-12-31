@@ -1,5 +1,6 @@
 {
   "name": "sulang-vscode",
+  "private": true,
   "displayName": "SuLang",
   "description": "Language support, syntax highlighting, .su file icons, live diagnostics, completions, snippets, and runner for SuLang.",
   "version": "0.1.0",
