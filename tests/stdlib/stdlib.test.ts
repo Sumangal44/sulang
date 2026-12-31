@@ -49,7 +49,7 @@ describe("SuLang standard library", () => {
   });
 
   it("json module", () => {
-    expect(runWithStdlib('import json from "stdlib/json"; print(json.parse("{\"a\": 1}").a);')).toBe("1");
+    expect(runWithStdlib('import json from "stdlib/json"; print(json.parse("{\\"a\\": 1}").a);')).toBe("1");
     expect(runWithStdlib('import json from "stdlib/json"; print(json.stringify([1, 2]));')).toBe("[1,2]");
   });
 
