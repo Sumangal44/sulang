@@ -1,0 +1,28 @@
+{
+  "name": "@su-lang/ast",
+  "version": "0.1.0",
+  "description": "SuLang AST - typed abstract syntax tree nodes, visitor and printer.",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "7.0.2",
+    "vitest": "^3.0.0",
+    "eslint": "^9.20.0"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "@su-lang/core",
+  "version": "0.1.0",
+  "description": "SuLang core - the complete language pipeline (lexer, parser, AST, interpreter and standard library) in one package.",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@su-lang/ast": "workspace:*",
+    "@su-lang/lexer": "workspace:*",
+    "@su-lang/parser": "workspace:*",
+    "@su-lang/runtime": "workspace:*",
+    "@su-lang/stdlib": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "7.0.2",
+    "vitest": "^3.0.0",
+    "eslint": "^9.20.0"
+  }
+}

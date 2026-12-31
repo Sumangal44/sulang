@@ -1,0 +1,32 @@
+{
+  "name": "@su-lang/parser",
+  "version": "0.1.0",
+  "description": "SuLang parser - recursive descent parser with Pratt expression parsing.",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@su-lang/ast": "workspace:*",
+    "@su-lang/lexer": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.0",
+    "typescript": "7.0.2",
+    "vitest": "^3.0.0",
+    "eslint": "^9.20.0"
+  }
+}
