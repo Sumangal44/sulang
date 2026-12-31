@@ -3,27 +3,68 @@
 @tailwind utilities;
 
 @layer base {
+  /* shadcn/ui semantic design tokens (Light / Auto-Light) */
   :root {
-    --su-bg: #f8fafc;
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 173 80% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 173 80% 40%;
+    --radius: 0.75rem;
+
+    --su-bg: #fafafa;
     --su-surface: #ffffff;
-    --su-surface-alt: #f1f5f9;
-    --su-border: #cbd5e1;
-    --su-text: #0f172a;
-    --su-text-muted: #475569;
-    --su-glow: rgba(20, 184, 166, 0.16);
-    --su-grid: rgba(15, 23, 42, 0.05);
-    --su-glass: rgba(255, 255, 255, 0.8);
+    --su-surface-alt: #f4f4f5;
+    --su-border: #e4e4e7;
+    --su-text: #09090b;
+    --su-text-muted: #52525b;
+    --su-glow: rgba(20, 184, 166, 0.14);
+    --su-grid: rgba(9, 9, 11, 0.045);
+    --su-glass: rgba(255, 255, 255, 0.82);
   }
 
+  /* shadcn/ui semantic design tokens (Dark / Auto-Dark) */
   html.dark {
+    --background: 222 47% 5%;
+    --foreground: 210 40% 98%;
+    --card: 222 44% 7.5%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 44% 7.5%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 173 80% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 217 33% 14%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 14%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 33% 14%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --border: 217 30% 16%;
+    --input: 217 30% 16%;
+    --ring: 173 80% 40%;
+
     --su-bg: #070b14;
     --su-surface: #0b1120;
     --su-surface-alt: #131d33;
     --su-border: rgba(148, 163, 184, 0.16);
-    --su-text: #f1f5f9;
+    --su-text: #f8fafc;
     --su-text-muted: #94a3b8;
     --su-glow: rgba(20, 184, 166, 0.22);
-    --su-grid: rgba(148, 163, 184, 0.06);
+    --su-grid: rgba(148, 163, 184, 0.055);
     --su-glass: rgba(11, 17, 32, 0.78);
   }
 
@@ -48,26 +89,42 @@
   }
 }
 
-/* Light-mode surface adjustments so dark-first utility classes remain crisp in Auto/Light modes. */
-html.light .bg-slate-950 { background-color: #f1f5f9; }
-html.light .bg-slate-950\/80 { background-color: rgba(241, 245, 249, 0.88); }
+/* Magic UI Animated Theme Toggler — View Transitions circular reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Light-mode surface adjustments so dark-first utility classes stay razor sharp */
+html.light .bg-slate-950 { background-color: #f4f4f5; }
+html.light .bg-slate-950\/80 { background-color: rgba(244, 244, 245, 0.88); }
 html.light .bg-slate-900 { background-color: #ffffff; }
-html.light .bg-slate-900\/95 { background-color: rgba(255, 255, 255, 0.92); }
-html.light .bg-slate-900\/80 { background-color: rgba(255, 255, 255, 0.86); }
-html.light .bg-slate-900\/70 { background-color: rgba(241, 245, 249, 0.86); }
-html.light .bg-slate-900\/60 { background-color: rgba(241, 245, 249, 0.8); }
-html.light .bg-slate-800 { background-color: #e2e8f0; }
-html.light .bg-slate-800\/60 { background-color: rgba(226, 232, 240, 0.72); }
-html.light .border-slate-800 { border-color: #cbd5e1; }
-html.light .border-slate-800\/80 { border-color: rgba(203, 213, 225, 0.9); }
-html.light .border-slate-700 { border-color: #cbd5e1; }
-html.light .text-white { color: #0f172a; }
-html.light .text-slate-100 { color: #0f172a; }
-html.light .text-slate-200 { color: #1e293b; }
-html.light .text-slate-300 { color: #334155; }
-html.light .text-slate-400 { color: #475569; }
-html.light .text-slate-500 { color: #64748b; }
+html.light .bg-slate-900\/95 { background-color: rgba(255, 255, 255, 0.94); }
+html.light .bg-slate-900\/80 { background-color: rgba(255, 255, 255, 0.88); }
+html.light .bg-slate-900\/70 { background-color: rgba(244, 244, 245, 0.88); }
+html.light .bg-slate-900\/60 { background-color: rgba(244, 244, 245, 0.82); }
+html.light .bg-slate-800 { background-color: #e4e4e7; }
+html.light .bg-slate-800\/60 { background-color: rgba(228, 228, 231, 0.72); }
+html.light .border-slate-800 { border-color: #e4e4e7; }
+html.light .border-slate-800\/80 { border-color: rgba(228, 228, 231, 0.95); }
+html.light .border-slate-700 { border-color: #d4d4d8; }
+html.light .text-white { color: #09090b; }
+html.light .text-slate-100 { color: #09090b; }
+html.light .text-slate-200 { color: #18181b; }
+html.light .text-slate-300 { color: #3f3f46; }
+html.light .text-slate-400 { color: #52525b; }
+html.light .text-slate-500 { color: #71717a; }
 html.light .text-su-400 { color: #0f766e; }
+html.light .text-emerald-400 { color: #059669; }
 html.light .bg-su-500.text-white,
 html.light .bg-su-500 .text-white,
 html.light .btn-primary { color: #ffffff; }
@@ -76,8 +133,29 @@ html.light .text-red-300 { color: #b91c1c; }
 html.light .text-red-400 { color: #dc2626; }
 html.light .border-red-900\/60,
 html.light .border-red-900\/40 { border-color: rgba(220, 38, 38, 0.35); }
-html.light .hover\:bg-slate-800:hover { background-color: #e2e8f0; }
-html.light .hover\:text-white:hover { color: #0f172a; }
+html.light .hover\:bg-slate-800:hover { background-color: #e4e4e7; }
+html.light .hover\:text-white:hover { color: #09090b; }
+
+/* shadcn/ui card utility */
+.ui-card {
+  background-color: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+}
+
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--border));
+  background-color: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
 
 /* Background grid texture */
 .su-grid-bg {
@@ -94,7 +172,7 @@ html.light .hover\:text-white:hover { color: #0f172a; }
   -webkit-backdrop-filter: blur(16px);
 }
 
-/* Animated aurora blobs (2D CSS motion) */
+/* Keyframes */
 @keyframes su-float {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(0, -14px, 0) scale(1.03); }
@@ -111,10 +189,14 @@ html.light .hover\:text-white:hover { color: #0f172a; }
   100% { background-position: 0% 50%; }
 }
 
-@keyframes su-pulse-line {
-  0% { transform: translateX(-100%); opacity: 0; }
-  50% { opacity: 1; }
-  100% { transform: translateX(200%); opacity: 0; }
+@keyframes su-beam-dash {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes su-term-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 }
 
 .su-animate-float {
@@ -142,18 +224,20 @@ html.light .su-gradient-text {
   color: transparent;
 }
 
-.su-pipeline-pulse {
-  position: relative;
-  overflow: hidden;
+.su-beam-active {
+  stroke-dasharray: 28 72;
+  animation: su-beam-dash 2.8s linear infinite;
 }
 
-.su-pipeline-pulse::after {
+.su-term-caret::after {
   content: "";
-  position: absolute;
-  inset: 0;
-  width: 50%;
-  background: linear-gradient(90deg, transparent, rgba(45, 212, 191, 0.7), transparent);
-  animation: su-pulse-line 2.6s ease-in-out infinite;
+  display: inline-block;
+  width: 0.45rem;
+  height: 1em;
+  vertical-align: -0.15em;
+  margin-left: 2px;
+  background-color: #2dd4bf;
+  animation: su-term-caret 1s step-end infinite;
 }
 
 /* 3D interactive tilt stage & card sheen */
@@ -178,7 +262,7 @@ html.light .su-gradient-text {
   transition: opacity 220ms ease;
   background: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(45, 212, 191, 0.16),
+    rgba(45, 212, 191, 0.14),
     transparent 60%
   );
   z-index: 1;
@@ -189,7 +273,6 @@ html.light .su-gradient-text {
 }
 
 .su-depth-1 { transform: translateZ(18px); }
-.su-depth-2 { transform: translateZ(34px); }
 
 /* 2D scroll-reveal entrance animations */
 [data-reveal] {
@@ -243,14 +326,15 @@ html.light .su-tok-literal { color: #c2410c; }
 html.light .su-tok-number { color: #b45309; }
 html.light .su-tok-string { color: #15803d; }
 html.light .su-tok-comment { color: #64748b; }
-html.light .su-tok-ident { color: #0f172a; }
-html.light .su-tok-punct { color: #475569; }
+html.light .su-tok-ident { color: #09090b; }
+html.light .su-tok-punct { color: #52525b; }
 
 @media (prefers-reduced-motion: reduce) {
   .su-animate-float,
   .su-animate-float-slow,
   .su-gradient-text,
-  .su-pipeline-pulse::after {
+  .su-beam-active,
+  .su-term-caret::after {
     animation: none !important;
   }
   [data-reveal] {

@@ -1,0 +1,160 @@
+---
+import { RotateCcw, Check } from "lucide-astro";
+
+export interface TerminalStep {
+  kind: "cmd" | "out" | "ok";
+  text: string;
+}
+
+interface Props {
+  title?: string;
+  steps?: TerminalStep[];
+}
+
+const {
+  title = "sulang — zsh",
+  steps = [
+    { kind: "cmd", text: "npm install -g su-lang" },
+    { kind: "ok", text: "✔ Installed su 0.1.0 (npm · Bun · pnpm · Yarn)" },
+    { kind: "cmd", text: "su check examples/hello.su" },
+    { kind: "ok", text: "examples/hello.su: OK" },
+    { kind: "cmd", text: "su examples/hello.su" },
+    { kind: "out", text: "Hello, World!" },
+    { kind: "out", text: "Welcome to SuLang!" },
+    { kind: "cmd", text: "su examples/modules_demo.su" },
+    { kind: "out", text: "square(4): 16" },
+    { kind: "out", text: "sqrt(25): 5" }
+  ]
+} = Astro.props;
+---
+
+<div
+  data-magic-terminal
+  data-terminal-steps={JSON.stringify(steps)}
+  class="ui-card rounded-2xl overflow-hidden shadow-2xl bg-slate-950 border-slate-800"
+>
+  <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800 bg-slate-900/95">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="ml-2 font-mono text-xs text-slate-400 truncate">{title}</span>
+    </div>
+    <button
+      type="button"
+      data-terminal-replay
+      class="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2 py-0.5 text-[11px] font-mono text-slate-400 hover:border-su-500 hover:text-white transition"
+      aria-label="Replay terminal animation"
+    >
+      <RotateCcw class="w-3 h-3" />
+      Replay
+    </button>
+  </div>
+
+  <div
+    data-terminal-body
+    class="p-4 sm:p-5 font-mono text-xs sm:text-sm leading-7 min-h-[250px] space-y-0.5 overflow-x-auto"
+    aria-live="polite"
+  >
+    {steps.map((s) => (
+      <div
+        class:list={[
+          "whitespace-pre",
+          s.kind === "cmd" && "text-slate-100",
+          s.kind === "ok" && "text-su-400 flex items-center gap-1.5",
+          s.kind === "out" && "text-slate-400"
+        ]}
+      >
+        {s.kind === "cmd" && <span class="text-su-400 mr-2">$</span>}
+        {s.kind === "ok" && <Check class="w-3.5 h-3.5 shrink-0" />}
+        <span>{s.text.replace(/^✔\s*/, "")}</span>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  interface Step {
+    kind: "cmd" | "out" | "ok";
+    text: string;
+  }
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const initTerminal = (root: HTMLElement) => {
+    const body = root.querySelector<HTMLElement>("[data-terminal-body]");
+    const replayBtn = root.querySelector<HTMLButtonElement>("[data-terminal-replay]");
+    if (!body) return;
+
+    let steps: Step[] = [];
+    try {
+      steps = JSON.parse(root.dataset.terminalSteps ?? "[]") as Step[];
+    } catch {
+      return;
+    }
+
+    let runToken = 0;
+
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    const play = async () => {
+      const token = ++runToken;
+      if (reducedMotion) return;
+
+      body.innerHTML = "";
+      for (const step of steps) {
+        if (token !== runToken) return;
+        const row = document.createElement("div");
+        row.className =
+          step.kind === "cmd"
+            ? "whitespace-pre text-slate-100"
+            : step.kind === "ok"
+              ? "whitespace-pre text-su-400"
+              : "whitespace-pre text-slate-400";
+
+        if (step.kind === "cmd") {
+          const prompt = document.createElement("span");
+          prompt.className = "text-su-400 mr-2";
+          prompt.textContent = "$";
+          const textNode = document.createElement("span");
+          textNode.className = "su-term-caret";
+          row.append(prompt, textNode);
+          body.appendChild(row);
+
+          for (let i = 0; i < step.text.length; i++) {
+            if (token !== runToken) return;
+            textNode.textContent += step.text[i];
+            await sleep(24);
+          }
+          textNode.classList.remove("su-term-caret");
+          await sleep(190);
+        } else {
+          row.textContent = step.text;
+          body.appendChild(row);
+          await sleep(160);
+        }
+      }
+    };
+
+    replayBtn?.addEventListener("click", () => {
+      play();
+    });
+
+    if ("IntersectionObserver" in window && !reducedMotion) {
+      let played = false;
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting && !played) {
+            played = true;
+            play();
+            io.disconnect();
+          }
+        },
+        { threshold: 0.25 }
+      );
+      io.observe(root);
+    }
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-magic-terminal]").forEach(initTerminal);
+</script>

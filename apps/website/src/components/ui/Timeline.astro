@@ -1,0 +1,120 @@
+---
+import { Check, CircleDot, Circle } from "lucide-astro";
+import Badge from "./Badge.astro";
+import { cn } from "../../lib/utils";
+
+/**
+ * ReUI `@reui/timeline`-inspired vertical timeline built with shadcn/ui tokens.
+ * Supports completed, active, and upcoming states, badges, inline code blocks,
+ * and responsive spacing across mobile and desktop.
+ */
+export interface TimelineItem {
+  label: string;
+  title: string;
+  description: string;
+  status: "completed" | "active" | "upcoming";
+  badge?: string;
+  bullets?: string[];
+  code?: string;
+}
+
+interface Props {
+  items: TimelineItem[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+
+const badgeVariant = (status: TimelineItem["status"]) =>
+  status === "completed" ? "success" : status === "active" ? "default" : "outline";
+---
+
+<ol class={cn("relative space-y-0", className)} data-reui-timeline>
+  {items.map((item, index) => {
+    const isLast = index === items.length - 1;
+    const isDone = item.status === "completed";
+    const isActive = item.status === "active";
+
+    return (
+      <li
+        data-reveal
+        style={`--reveal-delay: ${Math.min(index * 70, 350)}ms`}
+        class="group relative grid grid-cols-[2rem_1fr] gap-4 sm:gap-5 pb-8 last:pb-0"
+      >
+        <!-- Rail + indicator column -->
+        <div class="relative flex flex-col items-center">
+          <div
+            aria-hidden="true"
+            class:list={[
+              "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-300",
+              isDone &&
+                "border-su-500 bg-su-500 text-white shadow-sm shadow-su-500/30",
+              isActive &&
+                "border-su-500 bg-slate-950 text-su-400 shadow-md shadow-su-500/25 ring-4 ring-su-500/15",
+              !isDone &&
+                !isActive &&
+                "border-slate-700 bg-slate-900 text-slate-500"
+            ]}
+          >
+            {isDone && <Check class="w-4 h-4" />}
+            {isActive && <CircleDot class="w-4 h-4 animate-pulse" />}
+            {!isDone && !isActive && <Circle class="w-3 h-3" />}
+          </div>
+
+          {!isLast && (
+            <span
+              aria-hidden="true"
+              class:list={[
+                "mt-1 w-0.5 flex-1 rounded-full transition-colors",
+                isDone
+                  ? "bg-gradient-to-b from-su-500 to-su-500/50"
+                  : isActive
+                    ? "bg-gradient-to-b from-su-500/60 to-slate-800"
+                    : "bg-slate-800"
+              ]}
+            ></span>
+          )}
+        </div>
+
+        <!-- Content column -->
+        <div
+          class={cn(
+            "ui-card rounded-xl p-4 sm:p-5 bg-slate-900/80 transition-colors",
+            isActive && "border-su-500/40 shadow-lg shadow-su-500/5",
+            "group-hover:border-su-500/30"
+          )}
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              {item.label}
+            </span>
+            {item.badge && (
+              <Badge variant={badgeVariant(item.status)}>
+                {item.badge}
+              </Badge>
+            )}
+          </div>
+
+          <h3 class="text-base sm:text-lg font-semibold text-white mb-1.5">
+            {item.title}
+          </h3>
+          <p class="text-sm text-slate-400 leading-relaxed">
+            {item.description}
+          </p>
+
+          {item.bullets && item.bullets.length > 0 && (
+            <ul class="mt-3 space-y-1.5 text-xs sm:text-sm text-slate-400 list-disc pl-5">
+              {item.bullets.map((b) => (
+                <li>{b}</li>
+              ))}
+            </ul>
+          )}
+
+          {item.code && (
+            <pre class="mt-3 rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-su-400 overflow-x-auto leading-5"><code>{item.code}</code></pre>
+          )}
+        </div>
+      </li>
+    );
+  })}
+</ol>

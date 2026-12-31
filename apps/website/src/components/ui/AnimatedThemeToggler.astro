@@ -1,0 +1,46 @@
+---
+import { Monitor, Sun, Moon } from "lucide-astro";
+
+/**
+ * Magic UI–inspired Animated Theme Toggler with 3-mode Auto / Light / Dark
+ * selection and circular View Transitions API ripple reveal.
+ */
+---
+
+<div
+  class="inline-flex items-center rounded-full border border-slate-800 bg-slate-900/80 p-0.5 gap-0.5 shadow-sm"
+  role="group"
+  aria-label="Color theme"
+  data-theme-switcher
+>
+  <button
+    type="button"
+    data-theme-mode="auto"
+    title="Auto (system theme)"
+    aria-label="Use system theme"
+    aria-pressed="true"
+    class="p-1.5 rounded-full text-slate-400 hover:text-white transition-colors"
+  >
+    <Monitor class="w-3.5 h-3.5" />
+  </button>
+  <button
+    type="button"
+    data-theme-mode="light"
+    title="Light theme"
+    aria-label="Use light theme"
+    aria-pressed="false"
+    class="p-1.5 rounded-full text-slate-400 hover:text-white transition-colors"
+  >
+    <Sun class="w-3.5 h-3.5" />
+  </button>
+  <button
+    type="button"
+    data-theme-mode="dark"
+    title="Dark theme"
+    aria-label="Use dark theme"
+    aria-pressed="false"
+    class="p-1.5 rounded-full text-slate-400 hover:text-white transition-colors"
+  >
+    <Moon class="w-3.5 h-3.5" />
+  </button>
+</div>

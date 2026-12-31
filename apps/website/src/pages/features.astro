@@ -1,6 +1,10 @@
 ---
 import Layout from "../layouts/MainLayout.astro";
 import FeatureCard from "../components/FeatureCard.astro";
+import Badge from "../components/ui/Badge.astro";
+import Alert from "../components/ui/Alert.astro";
+import Separator from "../components/ui/Separator.astro";
+import Button from "../components/ui/Button.astro";
 import { Layers, Sparkles, Terminal, Shield, Glasses, Code2 } from "lucide-astro";
 
 const features = [
@@ -18,16 +22,30 @@ const features = [
   description="Explore SuLang's syntax, runtime safety, standard library, and developer tooling."
 >
   <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-    <div class="mb-12" data-reveal>
+    <div class="mb-10" data-reveal>
+      <Badge variant="default" class="mb-3">Language Capabilities</Badge>
       <h1 class="text-3xl sm:text-4xl font-bold text-white mb-4">Features</h1>
       <p class="text-slate-400 leading-relaxed max-w-2xl">
-        SuLang is designed to be simple, modern and productive. Here are the core capabilities implemented in the language today.
+        SuLang is designed to be simple, modern and productive. Every feature below is implemented and tested in the repository.
       </p>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
       {features.map((f, i) => (
-        <FeatureCard title={f.title} description={f.description} icon={f.icon} delay={i * 70} />
+        <FeatureCard title={f.title} description={f.description} icon={f.icon} delay={i * 60} />
       ))}
+    </div>
+
+    <Separator class="mb-8" />
+
+    <Alert variant="info" title="Security-first by design" class="mb-8">
+      The interpreter never uses <code class="font-mono text-su-400">eval()</code> or <code class="font-mono text-su-400">new Function()</code>.
+      In the browser playground, <code class="font-mono text-su-400">stdlib/file</code> and blocking <code class="font-mono text-su-400">time.sleep</code> are disabled, and step, call-depth, range-size, and output limits are enforced automatically.
+    </Alert>
+
+    <div class="flex flex-wrap gap-3">
+      <Button href="/playground" size="lg">Open Playground &rarr;</Button>
+      <Button href="/download" variant="outline" size="lg">Install CLI</Button>
     </div>
   </div>
 </Layout>

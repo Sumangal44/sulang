@@ -1,0 +1,228 @@
+---
+import {
+  FileCode2,
+  ScanText,
+  GitBranch,
+  ShieldCheck,
+  Cpu,
+  Terminal,
+  Globe
+} from "lucide-astro";
+
+/**
+ * Magic UI–inspired Animated Beam architecture showcase.
+ * Measures actual node coordinates inside the container and draws smooth
+ * quadratic Bezier SVG beams with animated glowing pulses.
+ */
+---
+
+<div
+  data-beam-showcase
+  class="relative ui-card p-6 sm:p-10 shadow-2xl overflow-hidden bg-slate-950/80 su-glass"
+>
+  <!-- Dynamic SVG beam overlay (populated & updated via ResizeObserver) -->
+  <svg
+    data-beam-svg
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 w-full h-full hidden md:block"
+  >
+    <defs>
+      <linearGradient id="su-beam-grad-a" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#14b8a6" stop-opacity="0" />
+        <stop offset="50%" stop-color="#2dd4bf" stop-opacity="1" />
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="su-beam-grad-b" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+        <stop offset="50%" stop-color="#a78bfa" stop-opacity="1" />
+        <stop offset="100%" stop-color="#14b8a6" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-center">
+    <!-- Left inputs / frontend stages -->
+    <div class="flex flex-col gap-3 sm:gap-4 md:items-start">
+      <div
+        data-beam-node="source"
+        class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 shadow-md w-full md:w-56"
+      >
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-su-500/15 text-su-400 border border-su-500/20">
+          <FileCode2 class="w-4 h-4" />
+        </span>
+        <div>
+          <div class="text-xs font-semibold text-white">Source (.su)</div>
+          <div class="text-[11px] text-slate-500 font-mono">hello.su</div>
+        </div>
+      </div>
+
+      <div
+        data-beam-node="lexer"
+        class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 shadow-md w-full md:w-56"
+      >
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/20">
+          <ScanText class="w-4 h-4" />
+        </span>
+        <div>
+          <div class="text-xs font-semibold text-white">Lexer &amp; Tokens</div>
+          <div class="text-[11px] text-slate-500 font-mono">@su-lang/lexer</div>
+        </div>
+      </div>
+
+      <div
+        data-beam-node="parser"
+        class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 shadow-md w-full md:w-56"
+      >
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400 border border-violet-500/20">
+          <GitBranch class="w-4 h-4" />
+        </span>
+        <div>
+          <div class="text-xs font-semibold text-white">Pratt Parser &amp; AST</div>
+          <div class="text-[11px] text-slate-500 font-mono">@su-lang/parser</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center hub -->
+    <div class="flex justify-center">
+      <div
+        data-beam-node="core"
+        class="relative flex flex-col items-center justify-center w-36 h-36 rounded-2xl border border-su-500/50 bg-slate-900 shadow-2xl shadow-su-500/15"
+      >
+        <div class="absolute -inset-px rounded-2xl bg-gradient-to-br from-su-500/25 via-transparent to-violet-500/25 pointer-events-none"></div>
+        <span class="relative flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-su-500 to-sky-500 text-white shadow-lg shadow-su-500/30 mb-2.5">
+          <Cpu class="w-6 h-6" />
+        </span>
+        <span class="relative text-sm font-bold text-white">SuLang Core</span>
+        <span class="relative text-[10px] font-mono text-su-400 mt-0.5">No eval()</span>
+      </div>
+    </div>
+
+    <!-- Right runtime targets -->
+    <div class="flex flex-col gap-3 sm:gap-4 md:items-end">
+      <div
+        data-beam-node="semantic"
+        class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 shadow-md w-full md:w-56"
+      >
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">
+          <ShieldCheck class="w-4 h-4" />
+        </span>
+        <div>
+          <div class="text-xs font-semibold text-white">Semantic &amp; Safety</div>
+          <div class="text-[11px] text-slate-500 font-mono">Scope &amp; Limits</div>
+        </div>
+      </div>
+
+      <div
+        data-beam-node="cli"
+        class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 shadow-md w-full md:w-56"
+      >
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/20">
+          <Terminal class="w-4 h-4" />
+        </span>
+        <div>
+          <div class="text-xs font-semibold text-white">CLI &amp; REPL</div>
+          <div class="text-[11px] text-slate-500 font-mono">su run / su repl</div>
+        </div>
+      </div>
+
+      <div
+        data-beam-node="browser"
+        class="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 shadow-md w-full md:w-56"
+      >
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-su-500/15 text-su-400 border border-su-500/20">
+          <Globe class="w-4 h-4" />
+        </span>
+        <div>
+          <div class="text-xs font-semibold text-white">Browser Runner</div>
+          <div class="text-[11px] text-slate-500 font-mono">@su-lang/playground</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  const drawBeams = (container: HTMLElement) => {
+    const svg = container.querySelector<SVGSVGElement>("[data-beam-svg]");
+    if (!svg) return;
+
+    const defs = svg.querySelector("defs");
+    svg.querySelectorAll("path").forEach((p) => p.remove());
+
+    const containerRect = container.getBoundingClientRect();
+    if (containerRect.width < 10 || containerRect.height < 10) return;
+
+    svg.setAttribute("viewBox", `0 0 ${containerRect.width} ${containerRect.height}`);
+
+    const getCenter = (name: string) => {
+      const el = container.querySelector<HTMLElement>(`[data-beam-node="${name}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left - containerRect.left + r.width / 2,
+        y: r.top - containerRect.top + r.height / 2,
+        left: r.left - containerRect.left,
+        right: r.right - containerRect.left
+      };
+    };
+
+    const connections: { from: string; to: string; curve: number; grad: string; delay: string }[] = [
+      { from: "source", to: "core", curve: -32, grad: "url(#su-beam-grad-a)", delay: "0s" },
+      { from: "lexer", to: "core", curve: 0, grad: "url(#su-beam-grad-b)", delay: "0.4s" },
+      { from: "parser", to: "core", curve: 32, grad: "url(#su-beam-grad-a)", delay: "0.8s" },
+      { from: "core", to: "semantic", curve: -32, grad: "url(#su-beam-grad-b)", delay: "0.2s" },
+      { from: "core", to: "cli", curve: 0, grad: "url(#su-beam-grad-a)", delay: "0.6s" },
+      { from: "core", to: "browser", curve: 32, grad: "url(#su-beam-grad-b)", delay: "1s" }
+    ];
+
+    const isLight = document.documentElement.classList.contains("light");
+    const baseStroke = isLight ? "rgba(15, 23, 42, 0.12)" : "rgba(148, 163, 184, 0.2)";
+
+    for (const conn of connections) {
+      const a = getCenter(conn.from);
+      const b = getCenter(conn.to);
+      if (!a || !b) continue;
+
+      const x1 = a.x < b.x ? a.right - 2 : a.left + 2;
+      const x2 = a.x < b.x ? b.left + 2 : b.right - 2;
+      const midX = (x1 + x2) / 2;
+      const midY = (a.y + b.y) / 2 + conn.curve;
+      const d = `M ${x1.toFixed(1)},${a.y.toFixed(1)} Q ${midX.toFixed(1)},${midY.toFixed(1)} ${x2.toFixed(1)},${b.y.toFixed(1)}`;
+
+      const track = document.createElementNS(SVG_NS, "path");
+      track.setAttribute("d", d);
+      track.setAttribute("fill", "none");
+      track.setAttribute("stroke", baseStroke);
+      track.setAttribute("stroke-width", "1.5");
+      track.setAttribute("stroke-linecap", "round");
+      svg.appendChild(track);
+
+      const pulse = document.createElementNS(SVG_NS, "path");
+      pulse.setAttribute("d", d);
+      pulse.setAttribute("fill", "none");
+      pulse.setAttribute("stroke", conn.grad);
+      pulse.setAttribute("stroke-width", "2.25");
+      pulse.setAttribute("stroke-linecap", "round");
+      pulse.setAttribute("pathLength", "100");
+      pulse.setAttribute("class", "su-beam-active");
+      pulse.style.animationDelay = conn.delay;
+      svg.appendChild(pulse);
+    }
+
+    if (defs) svg.prepend(defs);
+  };
+
+  document.querySelectorAll<HTMLElement>("[data-beam-showcase]").forEach((showcase) => {
+    const update = () => drawBeams(showcase);
+    update();
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(update).observe(showcase);
+    } else {
+      window.addEventListener("resize", update);
+    }
+    document.addEventListener("su-theme-change", update);
+  });
+</script>

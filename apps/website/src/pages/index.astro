@@ -6,12 +6,18 @@ import FeatureCard from "../components/FeatureCard.astro";
 import ReleaseCard from "../components/ReleaseCard.astro";
 import CommunitySection from "../components/CommunitySection.astro";
 import CodeWindow from "../components/CodeWindow.astro";
+import AnimatedBeam from "../components/ui/AnimatedBeam.astro";
+import Terminal from "../components/ui/Terminal.astro";
+import TweetCard from "../components/ui/TweetCard.astro";
+import Timeline, { type TimelineItem } from "../components/ui/Timeline.astro";
+import Badge from "../components/ui/Badge.astro";
+import Button from "../components/ui/Button.astro";
 import {
   Code,
   Layers,
   Shield,
   Sparkles,
-  Terminal,
+  Terminal as TerminalIcon,
   Glasses,
   Play,
   ArrowRight,
@@ -32,7 +38,7 @@ const features = [
   {
     title: "Strong developer experience",
     description: "Interactive REPL, token/AST debugger, semantic checks and precise error locations.",
-    icon: Terminal
+    icon: TerminalIcon
   },
   {
     title: "Safe runtime",
@@ -49,14 +55,6 @@ const features = [
     description: "Strict TypeScript implementation with Pratt parsing, typed AST and semantic analysis.",
     icon: Code
   }
-];
-
-const pipeline = [
-  { title: "Lexer", desc: "Source → Tokens" },
-  { title: "Pratt Parser", desc: "Precedence AST" },
-  { title: "Semantic Check", desc: "Scope & const" },
-  { title: "Interpreter", desc: "Tree-walking" },
-  { title: "Safe Runtime", desc: "Output / Sandbox" }
 ];
 
 const quickExamples = [
@@ -82,6 +80,33 @@ const quickExamples = [
   }
 ];
 
+const roadmapTimeline: TimelineItem[] = [
+  {
+    label: "Completed",
+    title: "Language Engine & Standard Library",
+    description:
+      "Lexer, Pratt parser, typed AST, semantic analyzer, modular tree-walking interpreter, and browser-safe stdlib.",
+    status: "completed",
+    badge: "Done"
+  },
+  {
+    label: "Current · v0.1.0",
+    title: "CLI, REPL, Online Playground & Docs",
+    description:
+      "Opt-in filesystem permissions, interactive browser runner with Token & AST inspection, and VitePress docs.",
+    status: "active",
+    badge: "Unreleased"
+  },
+  {
+    label: "Roadmap",
+    title: "Bytecode VM, Type Checker & LSP",
+    description:
+      "Future architecture goals including a bytecode VM, static type checking, VS Code extension, and package registry.",
+    status: "upcoming",
+    badge: "Planned"
+  }
+];
+
 const release = {
   version: "0.1.0",
   date: "Unreleased (development)",
@@ -92,6 +117,27 @@ const release = {
     "CLI (`su`), REPL with history, live browser playground and VitePress docs"
   ]
 };
+
+const highlightCards = [
+  {
+    tag: "Pratt Parser",
+    text: "Clean precedence climbing handles right-associative exponentiation, unary chains, ranges, and compound member assignments.",
+    snippet: "let v = -2 ** 2       // -4\nfor i in 1..n - 1 {\n    total += i\n}",
+    href: "/playground"
+  },
+  {
+    tag: "Error Handling",
+    text: "Catch runtime errors (like division by zero) and custom thrown objects without swallowing return, break, or continue.",
+    snippet: 'try {\n    let r = 10 / 0\n} catch err {\n    println(err.message)\n}',
+    href: "/playground"
+  },
+  {
+    tag: "Safe Runtime",
+    text: "Filesystem access via stdlib/file is disabled by default and requires explicit --allow-fs or --fs-root scoping.",
+    snippet: "$ su run app.su --allow-fs\n$ su run app.su --fs-root ./data",
+    href: "/download"
+  }
+];
 ---
 
 <Layout title="SuLang — Programming without limits.">
@@ -130,14 +176,14 @@ const release = {
           </p>
 
           <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-            <a href="/playground" class="btn-primary text-sm sm:text-base">
+            <Button href="/playground" size="lg">
               <Play class="w-4 h-4" />
               Open Online Runner
-            </a>
-            <a href="/download" class="btn-secondary text-sm sm:text-base">
+            </Button>
+            <Button href="/download" variant="outline" size="lg">
               Download CLI
               <ArrowRight class="w-4 h-4" />
-            </a>
+            </Button>
           </div>
 
           <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs text-slate-500">
@@ -241,40 +287,42 @@ Welcome to SuLang!</pre>
     </div>
   </header>
 
-  <!-- Animated 2D Architecture Pipeline -->
-  <section class="py-12 sm:py-16 border-b border-slate-800 bg-slate-950/80">
+  <!-- Animated Beam Architecture Showcase -->
+  <section class="py-14 sm:py-20 border-b border-slate-800 bg-slate-950/80">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-8" data-reveal>
-        <h2 class="text-xl sm:text-2xl font-bold text-white">Real compiler pipeline</h2>
-        <p class="text-sm text-slate-400 mt-1">Every snippet executes through SuLang's real TypeScript pipeline.</p>
+      <div class="text-center mb-10" data-reveal>
+        <span class="ui-badge mb-3">Architecture</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Real compiler pipeline</h2>
+        <p class="text-sm sm:text-base text-slate-400 mt-2 max-w-2xl mx-auto">
+          Every snippet executes through SuLang's TypeScript lexer, Pratt parser, semantic analyzer, and tree-walking interpreter.
+        </p>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4" data-reveal style="--reveal-delay: 80ms">
-        {pipeline.map((stage, i) => (
-          <div class="relative rounded-xl border border-slate-800 bg-slate-900/80 p-4 text-center">
-            <span class="text-[11px] font-mono text-su-400">0{i + 1}</span>
-            <div class="text-sm font-semibold text-white mt-1">{stage.title}</div>
-            <div class="text-xs text-slate-500 mt-0.5">{stage.desc}</div>
-            {i < pipeline.length - 1 && (
-              <div class="hidden lg:block absolute top-1/2 -right-3 w-4 h-0.5 bg-slate-700 su-pipeline-pulse -translate-y-1/2 z-10"></div>
-            )}
-          </div>
-        ))}
+      <div data-reveal style="--reveal-delay: 80ms">
+        <AnimatedBeam />
       </div>
     </div>
   </section>
 
-  <!-- Installation -->
+  <!-- Animated Terminal & Installation -->
   <section class="py-14 sm:py-20">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-      <div class="text-center mb-10" data-reveal>
-        <h2 class="text-2xl sm:text-3xl font-bold text-white">Install everywhere</h2>
-        <p class="text-slate-400 mt-2">Choose your preferred package manager.</p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-reveal style="--reveal-delay: 80ms">
-        <InstallCommand manager="npm" />
-        <InstallCommand manager="bun" />
-        <InstallCommand manager="pnpm" />
-        <InstallCommand manager="yarn" />
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="lg:col-span-6 space-y-6" data-reveal>
+          <span class="ui-badge">CLI &amp; Packages</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Install everywhere</h2>
+          <p class="text-slate-400 leading-relaxed">
+            Use your preferred package manager. The <code class="text-su-400 font-mono">su</code> executable supports running files, checking syntax, inspecting tokens/AST, and an interactive REPL.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <InstallCommand manager="npm" />
+            <InstallCommand manager="bun" />
+            <InstallCommand manager="pnpm" />
+            <InstallCommand manager="yarn" />
+          </div>
+        </div>
+        <div class="lg:col-span-6" data-reveal style="--reveal-delay: 100ms">
+          <Terminal />
+        </div>
       </div>
     </div>
   </section>
@@ -334,14 +382,45 @@ Welcome to SuLang!</pre>
     </div>
   </section>
 
-  <!-- Current version -->
-  <section class="border-y border-slate-800 bg-slate-950 py-14 sm:py-16">
-    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-6" data-reveal>
-        <h2 class="text-2xl font-bold text-white">Current version</h2>
-        <a href="/changelog" class="text-sm text-su-400 hover:underline">View changelog &rarr;</a>
+  <!-- Current version & Language Highlights (TweetCard grid) -->
+  <section class="border-y border-slate-800 bg-slate-950 py-14 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-10">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6" data-reveal>
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Language highlights</h2>
+            <p class="text-sm text-slate-400 mt-1">Notes directly from the SuLang implementation.</p>
+          </div>
+          <a href="/changelog" class="text-sm text-su-400 hover:underline">View changelog &rarr;</a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" data-reveal style="--reveal-delay: 80ms">
+          {highlightCards.map((card) => (
+            <TweetCard
+              tag={card.tag}
+              text={card.text}
+              snippet={card.snippet}
+              href={card.href}
+            />
+          ))}
+        </div>
       </div>
-      <ReleaseCard version={release.version} date={release.date} highlights={release.highlights} />
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-5">
+          <div class="mb-4" data-reveal>
+            <Badge variant="default" class="mb-2">v0.1.0</Badge>
+            <h3 class="text-xl font-bold text-white">Current release status</h3>
+          </div>
+          <ReleaseCard version={release.version} date={release.date} highlights={release.highlights} />
+        </div>
+        <div class="lg:col-span-7">
+          <div class="mb-4" data-reveal>
+            <Badge variant="outline" class="mb-2">Timeline</Badge>
+            <h3 class="text-xl font-bold text-white">Project roadmap</h3>
+          </div>
+          <Timeline items={roadmapTimeline} />
+        </div>
+      </div>
     </div>
   </section>
 

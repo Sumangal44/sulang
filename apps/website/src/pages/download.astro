@@ -1,7 +1,38 @@
 ---
 import Layout from "../layouts/MainLayout.astro";
 import InstallCommand from "../components/InstallCommand.astro";
-import CodeWindow from "../components/CodeWindow.astro";
+import Timeline, { type TimelineItem } from "../components/ui/Timeline.astro";
+import Badge from "../components/ui/Badge.astro";
+import Alert from "../components/ui/Alert.astro";
+import Separator from "../components/ui/Separator.astro";
+import Button from "../components/ui/Button.astro";
+
+const setupSteps: TimelineItem[] = [
+  {
+    label: "Step 01",
+    title: "Verify CLI installation",
+    description: "Confirm the `su` executable is available on your PATH.",
+    status: "completed",
+    badge: "Verify",
+    code: "$ su --version\nsu 0.1.0"
+  },
+  {
+    label: "Step 02",
+    title: "Create your first .su file",
+    description: "Save a short SuLang script as `hello.su`.",
+    status: "active",
+    badge: "Write",
+    code: 'print("Hello, SuLang!")\nprintln("Programming without limits.")'
+  },
+  {
+    label: "Step 03",
+    title: "Run, check, or debug",
+    description: "Execute directly, run static semantic checks, or inspect tokens and the AST.",
+    status: "upcoming",
+    badge: "Run",
+    code: "$ su hello.su\n$ su check hello.su\n$ su debug hello.su"
+  }
+];
 ---
 
 <Layout
@@ -9,7 +40,8 @@ import CodeWindow from "../components/CodeWindow.astro";
   description="Install SuLang via npm, Bun, pnpm, or Yarn and run your first .su program."
 >
   <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-    <div class="mb-10" data-reveal>
+    <div class="mb-8" data-reveal>
+      <Badge variant="default" class="mb-3">Node.js &ge; 20</Badge>
       <h1 class="text-3xl sm:text-4xl font-bold text-white mb-4">Download SuLang</h1>
       <p class="text-slate-400 leading-relaxed max-w-2xl">
         Install SuLang with your preferred package manager. The CLI executable is
@@ -17,24 +49,26 @@ import CodeWindow from "../components/CodeWindow.astro";
       </p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" data-reveal style="--reveal-delay: 80ms">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8" data-reveal style="--reveal-delay: 80ms">
       <InstallCommand manager="npm" />
       <InstallCommand manager="bun" />
       <InstallCommand manager="pnpm" />
       <InstallCommand manager="yarn" />
     </div>
 
-    <div class="mt-12 border-t border-slate-800 pt-10 space-y-6" data-reveal style="--reveal-delay: 140ms">
-      <h2 class="text-xl sm:text-2xl font-bold text-white">Verify installation</h2>
-      <p class="text-slate-400">
-        Confirm the <code class="text-su-400 font-mono">su</code> CLI is ready:
-      </p>
-      <CodeWindow language="bash" code={"$ su --version\nsu 0.1.0"} />
-      <p class="text-slate-400">Then run your first program:</p>
-      <CodeWindow language="su" code={'print("Hello, SuLang!")\nprintln("Programming without limits.")'} />
-      <div class="pt-2">
-        <a href="/playground" class="btn-primary text-sm">Try online in Playground &rarr;</a>
-      </div>
+    <Alert variant="warning" title="Explicit filesystem permissions" class="mb-10">
+      <code class="font-mono text-su-400">stdlib/file</code> is disabled by default for security. Pass
+      <code class="font-mono text-su-400">--allow-fs</code> (or <code class="font-mono text-su-400">--fs-root &lt;dir&gt;</code>) when running scripts that need sandboxed file I/O.
+    </Alert>
+
+    <Separator class="mb-10" />
+
+    <h2 class="text-xl sm:text-2xl font-bold text-white mb-6" data-reveal>Getting started steps</h2>
+    <Timeline items={setupSteps} />
+
+    <div class="mt-10 flex flex-wrap gap-3">
+      <Button href="/playground" size="lg">Try Online Runner &rarr;</Button>
+      <Button href="/changelog" variant="outline" size="lg">View Timeline</Button>
     </div>
   </div>
 </Layout>

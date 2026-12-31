@@ -1,0 +1,43 @@
+---
+import { cn } from "../../lib/utils";
+
+/**
+ * shadcn/ui-styled Card primitive with optional glass & 3D tilt support.
+ */
+interface Props {
+  class?: string;
+  glass?: boolean;
+  tilt?: boolean;
+  tiltMax?: number;
+}
+
+const { class: className, glass = false, tilt = false, tiltMax = 4 } = Astro.props;
+---
+
+{tilt ? (
+  <div class="su-tilt-stage h-full">
+    <div
+      data-tilt-3d
+      data-tilt-max={tiltMax}
+      class={cn(
+        "su-tilt-card ui-card h-full rounded-xl shadow-sm transition-colors hover:border-su-500/40",
+        glass && "su-glass bg-slate-950/80",
+        !glass && "bg-slate-900/80",
+        className
+      )}
+    >
+      <slot />
+    </div>
+  </div>
+) : (
+  <div
+    class={cn(
+      "ui-card rounded-xl shadow-sm",
+      glass && "su-glass bg-slate-950/80",
+      !glass && "bg-slate-900/80",
+      className
+    )}
+  >
+    <slot />
+  </div>
+)}

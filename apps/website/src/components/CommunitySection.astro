@@ -1,27 +1,46 @@
 ---
+import AvatarCircles from "./ui/AvatarCircles.astro";
 ---
 
-<section class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-12">
-  <div class="rounded-xl border border-slate-800 bg-slate-950 p-8">
-    <h2 class="text-xl font-semibold text-white mb-6">Community</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-slate-400">
-      <a href="https://github.com/Sumangal44/sulang" target="_blank" rel="noopener noreferrer" class="hover:text-su-400 transition">
-        &bull; GitHub Repository
+<section class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+  <div class="ui-card bg-slate-950/80 su-glass p-6 sm:p-10 shadow-xl" data-reveal>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">Open-source community</h2>
+        <p class="text-sm text-slate-400 max-w-xl leading-relaxed">
+          SuLang is MIT-licensed and developed openly on GitHub. Join discussions, report bugs, or open a pull request.
+        </p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <AvatarCircles />
+        <a
+          href="https://github.com/Sumangal44/sulang"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-xs font-semibold text-su-400 hover:underline whitespace-nowrap"
+        >
+          Contribute &rarr;
+        </a>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm text-slate-400">
+      <a href="https://github.com/Sumangal44/sulang" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-800 bg-slate-900/80 px-4 py-3 hover:border-su-500/50 hover:text-white transition">
+        GitHub Repository &rarr;
       </a>
-      <a href="https://github.com/Sumangal44/sulang/issues" target="_blank" rel="noopener noreferrer" class="hover:text-su-400 transition">
-        &bull; Issue Tracker
+      <a href="https://github.com/Sumangal44/sulang/issues" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-800 bg-slate-900/80 px-4 py-3 hover:border-su-500/50 hover:text-white transition">
+        Issue Tracker &rarr;
       </a>
-      <a href="https://github.com/Sumangal44/sulang/discussions" target="_blank" rel="noopener noreferrer" class="hover:text-su-400 transition">
-        &bull; Discussions
+      <a href="https://github.com/Sumangal44/sulang/discussions" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-slate-800 bg-slate-900/80 px-4 py-3 hover:border-su-500/50 hover:text-white transition">
+        Discussions &rarr;
       </a>
-      <a href="/playground" class="hover:text-su-400 transition">
-        &bull; Online Playground
+      <a href="/playground" class="rounded-lg border border-slate-800 bg-slate-900/80 px-4 py-3 hover:border-su-500/50 hover:text-white transition">
+        Online Playground &rarr;
       </a>
-      <a href="/blog" class="hover:text-su-400 transition">
-        &bull; Blog &amp; Updates
+      <a href="/blog" class="rounded-lg border border-slate-800 bg-slate-900/80 px-4 py-3 hover:border-su-500/50 hover:text-white transition">
+        Blog &amp; Updates &rarr;
       </a>
-      <a href="/changelog" class="hover:text-su-400 transition">
-        &bull; Changelog
+      <a href="/changelog" class="rounded-lg border border-slate-800 bg-slate-900/80 px-4 py-3 hover:border-su-500/50 hover:text-white transition">
+        Changelog &rarr;
       </a>
     </div>
   </div>

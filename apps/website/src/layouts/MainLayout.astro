@@ -127,9 +127,51 @@ const ogImageUrl = new URL(ogImage, Astro.site ?? "https://sulang.dev");
         );
         if (!btn) return;
         const mode = btn.dataset.themeMode as ThemePref | undefined;
-        if (mode === "auto" || mode === "dark" || mode === "light") {
+        if (mode !== "auto" && mode !== "dark" && mode !== "light") return;
+
+        const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const prevResolved = document.documentElement.classList.contains("dark") ? "dark" : "light";
+        const nextResolved = mode === "auto" ? (media.matches ? "dark" : "light") : mode;
+        const supportsVT =
+          typeof (document as Document & { startViewTransition?: unknown }).startViewTransition ===
+          "function";
+
+        if (!supportsVT || prefersReduced || prevResolved === nextResolved) {
           applyThemePref(mode);
+          return;
         }
+
+        const rect = btn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const maxRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        const vt = (
+          document as Document & {
+            startViewTransition: (cb: () => void) => { ready: Promise<void> };
+          }
+        ).startViewTransition(() => {
+          applyThemePref(mode);
+        });
+
+        vt.ready.then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${maxRadius}px at ${x}px ${y}px)`
+              ]
+            },
+            {
+              duration: 500,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)"
+            }
+          );
+        });
       });
 
       // 2D Scroll-reveal observer

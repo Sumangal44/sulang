@@ -1,27 +1,108 @@
 ---
 import Layout from "../layouts/MainLayout.astro";
-import ReleaseCard from "../components/ReleaseCard.astro";
+import Timeline, { type TimelineItem } from "../components/ui/Timeline.astro";
+import Badge from "../components/ui/Badge.astro";
+import Alert from "../components/ui/Alert.astro";
+import Separator from "../components/ui/Separator.astro";
+import Button from "../components/ui/Button.astro";
+
+const timelineItems: TimelineItem[] = [
+  {
+    label: "Core Engine",
+    title: "Lexer, Typed AST & Pratt Parser",
+    description:
+      "Built the strict TypeScript frontend with line/column error tracking, nested block comments, escape sequences, and table-driven Pratt expression precedence.",
+    status: "completed",
+    badge: "Done",
+    bullets: [
+      "Keywords including try, catch, throw, and, or, not",
+      "Right-associative exponentiation (**), ranges (..), compound member assignments",
+      "Newline-aware bare return and postfix call/index handling"
+    ]
+  },
+  {
+    label: "Runtime & Analysis",
+    title: "Semantic Analyzer & Tree-Walking Interpreter",
+    description:
+      "Implemented static scope validation, const immutability checks, per-iteration for-loop closures, classes with this binding, try/catch/throw, and runtime safety limits.",
+    status: "completed",
+    badge: "Done",
+    bullets: [
+      "Zero eval() or new Function() execution anywhere",
+      "Configurable maxCallDepth, maxSteps, and maxRangeSize limits"
+    ]
+  },
+  {
+    label: "Ecosystem & Tooling",
+    title: "Standard Library, CLI, REPL & Browser Playground",
+    description:
+      "Shipped modular browser-safe stdlib packages, opt-in --allow-fs permissions, relative .su module loading, persistent-history REPL, Astro site, and VitePress docs.",
+    status: "completed",
+    badge: "Done",
+    bullets: [
+      "76/76 Vitest tests passing across lexer, parser, semantic, runtime, stdlib, CLI, playground, and scripts",
+      "Live browser playground with Token stream and AST inspection"
+    ]
+  },
+  {
+    label: "v0.1.0 · Current",
+    title: "Pre-release Stabilization & npm Preparation",
+    description:
+      "Preparing canonical pnpm lockfile refresh, ESLint/TS compatibility updates, coverage setup, and initial Changesets release.",
+    status: "active",
+    badge: "Unreleased",
+    code: "$ pnpm changeset add\n$ pnpm release:dry-run"
+  },
+  {
+    label: "Roadmap · Future",
+    title: "Bytecode VM, Static Types & Language Server",
+    description:
+      "Planned post-v1 milestones enabled by the modular AST visitor and runtime architecture.",
+    status: "upcoming",
+    badge: "Planned",
+    bullets: [
+      "Bytecode compiler and stack-based virtual machine",
+      "Static type checker, LSP server, and VS Code extension",
+      "Formatter, linter, debugger, and package registry"
+    ]
+  }
+];
 ---
 
-<Layout title="Changelog — SuLang" description="Release history and pending changes for SuLang.">
-  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
-    <h1 class="text-3xl font-bold text-white mb-4">Changelog</h1>
-    <p class="text-slate-400 mb-8 leading-relaxed">
-      SuLang follows Semantic Versioning and generates release metadata from Changesets.
-      No fabricated release history is listed here.
-    </p>
-    <ReleaseCard
-      version="0.1.0"
-      date="Unreleased (development)"
-      highlights={[
-        "Lexer with try/catch/throw, escapes, nested block comments and start-token error locations",
-        "Table-driven Pratt parser with not, right-associative **, compound member assignments and try/catch/throw",
-        "Static semantic analyzer checking scopes, duplicates, constants and control-flow placement",
-        "Modular tree-walking interpreter with runtime safety limits (maxSteps, maxCallDepth, maxRangeSize)",
-        "Browser-safe standard library (console, math, string, array, object, json, file, time)",
-        "CLI (su) with --allow-fs / --fs-root permission gating and interactive REPL",
-        "Real browser playground, Astro website and VitePress documentation"
-      ]}
-    />
+<Layout
+  title="Changelog & Timeline — SuLang"
+  description="Honest milestone timeline, current v0.1.0 status, and future roadmap for SuLang."
+>
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div class="mb-8" data-reveal>
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <Badge variant="default">v0.1.0 &middot; Unreleased</Badge>
+        <Badge variant="outline">Changesets</Badge>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white mb-3">Changelog &amp; Timeline</h1>
+      <p class="text-slate-400 leading-relaxed max-w-2xl">
+        SuLang follows Semantic Versioning and generates release metadata directly from Changesets.
+      </p>
+    </div>
+
+    <Alert variant="info" title="No fabricated release history" class="mb-8">
+      Only actual completed implementation work, the current unreleased <code class="font-mono text-su-400">v0.1.0</code> branch, and planned future roadmap items are listed below.
+    </Alert>
+
+    <Separator class="mb-10" />
+
+    <Timeline items={timelineItems} />
+
+    <div class="mt-12 flex flex-wrap gap-3">
+      <Button href="/playground" size="default">Try Online Runner</Button>
+      <Button
+        href="https://github.com/Sumangal44/sulang/blob/main/CHANGELOG.md"
+        target="_blank"
+        rel="noopener noreferrer"
+        variant="outline"
+      >
+        View CHANGELOG.md
+      </Button>
+    </div>
   </div>
 </Layout>
